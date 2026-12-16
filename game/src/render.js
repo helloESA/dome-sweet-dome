@@ -71,11 +71,11 @@ export function drawTitle(ctx, G, t) {
     ctx.drawImage(logo, (W - lw) / 2, 26, lw, lh);
     const fade = ctx.createRadialGradient(W / 2, 290, 330, W / 2, 290, 640);
     fade.addColorStop(0, 'rgba(27,31,59,0)'); fade.addColorStop(1, 'rgba(27,31,59,0.92)');
-    ctx.fillStyle = fade; ctx.fillRect(0, 0, W, 580);
+    ctx.fillStyle = fade; ctx.fillRect(0, 0, W, H);
     ctx.restore();
   }
-  pill(ctx, 355, 578, 270, 60, GREEN, '▶  ENTER THE DOMES', '#fff', 25);
-  pill(ctx, 655, 578, 270, 60, CREAM, 'DAILY · ENDLESS', INK, 25);
+  pill(ctx, 355, 578, 270, 60, GREEN, '▶  ENTER THE DOMES', INK, 25);
+  pill(ctx, 655, 578, 270, 60, CREAM, '☀  DAILY DOME', INK, 25);
   text(ctx, '18 domes · 180 differences · 8 mutation types · bloom vine +15s · solar-mirror hints',
     W / 2, 676, '800 20px Nunito, sans-serif', '#aeb6e8');
 }
@@ -92,7 +92,15 @@ export function drawMenu(ctx, G, t) {
     const x = 46 + col * 202, y = 128 + row * 172, w = 186, h = 156;
     const locked = i > G.unlocked;
     ctx.save(); rr(ctx, x, y, w, h, 18); ctx.clip();
-    cover(ctx, img(`plate:${lv.biome.id}`), x, y, w, h - 44);
+    const tierIdx = i % 3; // thumbnail mirrors the tier view used in play
+    if (tierIdx === 0) cover(ctx, img(`plate:${lv.biome.id}`), x, y, w, h - 44);
+    else {
+      ctx.translate(x + w / 2, y + (h - 44) / 2);
+      const zoom = tierIdx === 2 ? 1.18 : 1;
+      ctx.scale(-zoom, zoom); ctx.translate(-(x + w / 2), -(y + (h - 44) / 2));
+      cover(ctx, img(`plate:${lv.biome.id}`), x, y, w, h - 44);
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+    }
     ctx.fillStyle = 'rgba(20,24,48,0.92)'; ctx.fillRect(x, y + h - 44, w, 44);
     if (locked) { ctx.fillStyle = 'rgba(20,24,48,0.55)'; ctx.fillRect(x, y, w, h); }
     ctx.restore();
@@ -105,7 +113,7 @@ export function drawMenu(ctx, G, t) {
       x + w / 2, y + h - 12, '800 13px Nunito, sans-serif', locked ? '#8a90b8' : MINT);
   });
   pill(ctx, 400, 652, 220, 48, CREAM, '☀ DAILY DOME', INK, 20);
-  pill(ctx, 660, 652, 220, 48, GREEN, '∞ ENDLESS', '#fff', 20);
+  pill(ctx, 660, 652, 220, 48, GREEN, '∞ ENDLESS', INK, 20);
 }
 
 // ---- play ----------------------------------------------------------------
@@ -263,8 +271,8 @@ export function drawPlay(ctx, G, t) {
   backdrop(ctx, t, G.reduced);
   const left = G.diffs.filter((d) => !d.found).length;
   wordmarkBadge(ctx, 18, 2, 172);
-  pill(ctx, 262, 16, 196, 48, GREEN, `FOUND ${G.found}/${G.diffs.length}`, '#fff', 22);
-  pill(ctx, 468, 16, 140, 48, CORAL, `${left} LEFT`, '#fff', 22);
+  pill(ctx, 262, 16, 196, 48, GREEN, `FOUND ${G.found}/${G.diffs.length}`, INK, 22);
+  pill(ctx, 468, 16, 140, 48, CORAL, `${left} LEFT`, INK, 22);
   drawOxygenTank(ctx, G, t);
   pill(ctx, 922, 16, 210, 48, CREAM, `☀ MIRROR ×${G.hints}`, INK, 21);
   pill(ctx, 1146, 16, 108, 48, 'rgba(35,41,70,0.95)', `★ ${G.score}`, CREAM, 21);
@@ -294,9 +302,10 @@ export function drawPlay(ctx, G, t) {
   }
   text(ctx, `STREAK ×${G.streak}`, 880, 552, '600 26px Fredoka, Nunito, sans-serif', CREAM);
   const log = G.findLog || [];
-  const tray = log.length
+  let tray = log.length
     ? (log.length > 2 ? `+${log.length - 2} · ` : '') + log.slice(-2).join(' · ')
     : 'finds will bloom here, by name';
+  if (tray.length > 44) tray = `+${log.length - 1} · ${log[log.length - 1]}`;
   const trayPx = fitSize(ctx, tray, 15, 330, 'Nunito, sans-serif', 800);
   text(ctx, tray, 1024, 592, `800 ${trayPx}px Nunito, sans-serif`, '#aeb6e8', 'right');
   pill(ctx, 1046, 548, 180, 52, CREAM, '❚❚ PAUSE', INK, 21);
@@ -332,7 +341,7 @@ export function overlay(ctx, title, sub, buttons) {
   text(ctx, sub, W / 2, 326, '800 21px Nunito, sans-serif', '#aeb6e8');
   buttons.forEach((b, i) => {
     const bw = 240, x = W / 2 - (buttons.length * bw + (buttons.length - 1) * 24) / 2 + i * (bw + 24);
-    pill(ctx, x, 392, bw, 58, i === 0 ? GREEN : CREAM, b, i === 0 ? '#fff' : INK, 23);
+    pill(ctx, x, 392, bw, 58, i === 0 ? GREEN : CREAM, b, INK, 23);
   });
 }
 
