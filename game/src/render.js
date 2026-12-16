@@ -41,14 +41,13 @@ function backdrop(ctx, t, reduced) {
   ctx.globalAlpha = 1;
 }
 
-export function emblemBadge(ctx, cx, cy, r) {
-  const e = img('emblem');
-  ctx.save();
-  ctx.beginPath(); ctx.arc(cx, cy, r, 0, 7); ctx.clip();
-  if (e) ctx.drawImage(e, cx - r, cy - r * 1.18, r * 2, r * 2.62);
+export function wordmarkBadge(ctx, x, y, w) {
+  const e = img('wordmark');
+  const h = w * 260 / 424;
+  ctx.save(); rr(ctx, x, y, w, h, 16); ctx.clip();
+  if (e) ctx.drawImage(e, x, y, w, h);
   ctx.restore();
-  ctx.beginPath(); ctx.arc(cx, cy, r, 0, 7);
-  ctx.lineWidth = 4; ctx.strokeStyle = INK; ctx.stroke();
+  rr(ctx, x, y, w, h, 16); ctx.lineWidth = 4; ctx.strokeStyle = INK; ctx.stroke();
 }
 
 // ---- title ---------------------------------------------------------------
@@ -74,7 +73,7 @@ export function drawTitle(ctx, G, t) {
 // ---- menu ----------------------------------------------------------------
 export function drawMenu(ctx, G, t) {
   backdrop(ctx, t, G.reduced);
-  emblemBadge(ctx, 300, 54, 40); emblemBadge(ctx, 980, 54, 40);
+  wordmarkBadge(ctx, 30, 6, 172);
   text(ctx, 'CHOOSE YOUR DOME', W / 2, 52, '600 44px Fredoka, Nunito, sans-serif', CREAM);
   text(ctx, 'Six biomes, three tiers each. Find every difference before the oxygen runs out.',
     W / 2, 92, '800 19px Nunito, sans-serif', '#aeb6e8');
@@ -166,9 +165,7 @@ function drawPanel(ctx, G, side, t) {
 export function drawPlay(ctx, G, t) {
   backdrop(ctx, t, G.reduced);
   const left = G.diffs.filter((d) => !d.found).length;
-  emblemBadge(ctx, 54, 42, 40);
-  text(ctx, 'DOME SWEET', 104, 28, '600 23px Fredoka, Nunito, sans-serif', CREAM, 'left');
-  text(ctx, 'DOME', 104, 54, '600 23px Fredoka, Nunito, sans-serif', MINT, 'left');
+  wordmarkBadge(ctx, 18, 2, 172);
   pill(ctx, 262, 16, 196, 48, GREEN, `FOUND ${G.found}/${G.diffs.length}`, '#fff', 22);
   pill(ctx, 468, 16, 140, 48, CORAL, `${left} LEFT`, '#fff', 22);
   // oxygen gauge = the timer, visible in frame
