@@ -184,7 +184,12 @@ canvas.addEventListener('pointerdown', (e) => {
     return;
   }
   if (G.screen === 'play') {
-    if (G.paused) { G.paused = false; return; }
+    if (G.paused) {
+      const bw = 240, x0 = W / 2 - (2 * bw + 24) / 2;
+      if (inRect(p, x0 + bw + 24, 392, bw, 58)) { G.paused = false; G.screen = 'menu'; }
+      else G.paused = false;
+      return;
+    }
     if (inRect(p, 922, 16, 210, 48)) { useHint(now); return; }
     if (inRect(p, 1046, 548, 180, 52)) { G.paused = true; return; }
     guess(p.x, p.y, now);
