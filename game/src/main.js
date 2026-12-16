@@ -273,9 +273,9 @@ loadAssets((f) => { G.loadFrac = f; }).then(() => {
   const shot = params.get('shot');
   if (shot === 'cover' || shot === 'play') {
     startLevel(LEVELS[4]); // Mushroom Hollow · Bloom
-    G.diffs.slice(0, 4).forEach((d) => { d.found = true; });
-    G.found = 4; G.bloom = 4; G.streak = 4; G.score = 460; G.timeLeft = 74;
-    G.toast = 'Swapped! 4 to go'; G.toastUntil = Infinity;
+    G.diffs.slice(0, 5).forEach((d) => { d.found = true; });
+    G.found = 5; G.bloom = 5; G.streak = 5; G.score = 580; G.timeLeft = 86;
+    G.toast = 'Swapped! 5 to go'; G.toastUntil = Infinity;
   } else if (shot === 'menu') { G.screen = 'menu'; G.unlocked = 17; G.stars = { 0: 3, 1: 2, 2: 2, 3: 3, 4: 1 }; }
   else if (shot === 'win') {
     startLevel(LEVELS[1]);

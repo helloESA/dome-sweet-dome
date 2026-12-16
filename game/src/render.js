@@ -57,7 +57,7 @@ export function drawTitle(ctx, G, t) {
   }
   pill(ctx, 355, 578, 270, 60, GREEN, '▶  ENTER THE DOMES', '#fff', 25);
   pill(ctx, 655, 578, 270, 60, CREAM, 'DAILY · ENDLESS', INK, 25);
-  text(ctx, '18 domes · 144 differences · 8 mutation types · bloom vine +15s · solar-mirror hints',
+  text(ctx, '18 domes · 180 differences · 8 mutation types · bloom vine +15s · solar-mirror hints',
     W / 2, 676, '800 20px Nunito, sans-serif', '#aeb6e8');
 }
 

@@ -12,12 +12,12 @@ export const BIOMES = [
 ];
 
 export const TIERS = [
-  { id: 'sprout',  name: 'Sprout',  diffs: 5,  seconds: 130 },
-  { id: 'bloom',   name: 'Bloom',   diffs: 8,  seconds: 115 },
-  { id: 'eclipse', name: 'Eclipse', diffs: 11, seconds: 100 },
+  { id: 'sprout',  name: 'Sprout',  diffs: 6,  seconds: 140 },
+  { id: 'bloom',   name: 'Bloom',   diffs: 10, seconds: 130 },
+  { id: 'eclipse', name: 'Eclipse', diffs: 14, seconds: 120 },
 ];
 
-// 18 domes = 6 biomes x 3 tiers. 6 x (5+8+11) = 144 curated differences.
+// 18 domes = 6 biomes x 3 tiers. 6 x (6+10+14) = 180 curated differences.
 export const LEVELS = BIOMES.flatMap((biome, bi) =>
   TIERS.map((tier, ti) => ({
     index: bi * 3 + ti, biome, tier,
@@ -55,6 +55,10 @@ export const SLOTS = [
   { id: 'sign',   group: 'sign',   x: 0.36, y: 0.95, w: 0.12 },
   { id: 'shelf',  group: 'shelf',  x: 0.915, y: 0.54, w: 0.085 },
   { id: 'hangR',  group: 'hang',   x: 0.70, y: 0.45, w: 0.085 },
+  { id: 'hangTopL', group: 'hang', x: 0.20, y: 0.34, w: 0.08 },
+  { id: 'fruitTop', group: 'fruit', x: 0.57, y: 0.31, w: 0.13 },
+  { id: 'toolL',  group: 'tool',   x: 0.185, y: 0.96, w: 0.12 },
+  { id: 'groundR', group: 'ground', x: 0.84, y: 0.97, w: 0.13 },
 ];
 
 // The 8 mutation types a difference can take.

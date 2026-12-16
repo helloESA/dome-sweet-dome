@@ -10,7 +10,7 @@ on make.fun. Two moon-greenhouse domes grow side by side — same astronaut,
 same rover, same Earth in the glass — but the garden has quietly mutated.
 Click every difference before the oxygen gauge empties.
 
-**18 domes · 6 biomes · 144 differences · 8 mutation types · 27 prop kinds.**
+**18 domes · 6 biomes · 180 differences · 8 mutation types · 27 prop kinds.**
 Every find grows the bloom vine; a full bloom pays **+15s of oxygen**.
 Stuck? The solar mirror sweeps a quadrant of one dome. A miss puffs moon
 dust and costs 5 seconds.
