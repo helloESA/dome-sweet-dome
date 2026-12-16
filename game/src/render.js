@@ -16,11 +16,21 @@ function text(ctx, s, x, y, font, color, align = 'center') {
   ctx.font = font; ctx.fillStyle = color; ctx.textAlign = align; ctx.textBaseline = 'middle';
   ctx.fillText(s, x, y);
 }
+function fitSize(ctx, s, size, maxW, family = 'Fredoka, Nunito, sans-serif', weight = 600) {
+  let px = size;
+  ctx.font = `${weight} ${px}px ${family}`;
+  while (px > 10 && ctx.measureText(s).width > maxW) {
+    px -= 1;
+    ctx.font = `${weight} ${px}px ${family}`;
+  }
+  return px;
+}
 function pill(ctx, x, y, w, h, fill, label, color = '#fff', size = 24) {
   rr(ctx, x, y, w, h, h / 2);
   ctx.fillStyle = fill; ctx.fill();
   ctx.lineWidth = 4; ctx.strokeStyle = INK; ctx.stroke();
-  text(ctx, label, x + w / 2, y + h / 2 + 1, `600 ${size}px Fredoka, Nunito, sans-serif`, color);
+  const px = fitSize(ctx, label, size, w - 28);
+  text(ctx, label, x + w / 2, y + h / 2 + 1, `600 ${px}px Fredoka, Nunito, sans-serif`, color);
 }
 function cover(ctx, image, x, y, w, h) {
   if (!image) { ctx.fillStyle = '#232946'; ctx.fillRect(x, y, w, h); return; }
@@ -283,8 +293,12 @@ export function drawPlay(ctx, G, t) {
     ctx.beginPath(); ctx.arc(fx, fy, 8, 0, 7); ctx.fill(); ctx.stroke();
   }
   text(ctx, `STREAK ×${G.streak}`, 880, 552, '600 26px Fredoka, Nunito, sans-serif', CREAM);
-  text(ctx, G.diffs.filter((d) => d.found).map((d) => MUTATION_LABEL[d.type]).join(' · ') || 'finds will bloom here',
-    1024, 592, '800 15px Nunito, sans-serif', '#aeb6e8', 'right');
+  const foundLabels = G.diffs.filter((d) => d.found).map((d) => MUTATION_LABEL[d.type]);
+  const tray = foundLabels.length
+    ? (foundLabels.length > 4 ? `+${foundLabels.length - 4} · ` : '') + foundLabels.slice(-4).join(' · ')
+    : 'finds will bloom here';
+  const trayPx = fitSize(ctx, tray, 15, 330, 'Nunito, sans-serif', 800);
+  text(ctx, tray, 1024, 592, `800 ${trayPx}px Nunito, sans-serif`, '#aeb6e8', 'right');
   pill(ctx, 1046, 548, 180, 52, CREAM, '❚❚ PAUSE', INK, 21);
 
   for (const p of G.particles) {
