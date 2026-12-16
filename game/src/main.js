@@ -167,9 +167,18 @@ canvas.addEventListener('pointerdown', (e) => {
     return;
   }
   if (G.screen === 'gallery') {
+    if (G.galleryZoom) { G.galleryZoom = null; return; }
     if (inRect(p, 430, 104, 200, 44)) G.galleryTab = 'domes';
     else if (inRect(p, 650, 104, 200, 44)) G.galleryTab = 'finds';
+    else if (G.galleryTab === 'finds') {
+      const ids = Object.keys(PROP_NAME);
+      ids.forEach((id, i) => {
+        const x = 46 + (i % 9) * 132, y = 162 + Math.floor(i / 9) * 152;
+        if (inRect(p, x, y, 120, 140) && G.collection.includes(id)) G.galleryZoom = id;
+      });
+    }
     else if (inRect(p, W / 2 - 110, 636, 220, 52)) G.screen = 'menu';
+    if (inRect(p, W / 2 - 110, 636, 220, 52) && !G.galleryZoom) G.screen = 'menu';
     return;
   }
   if (G.screen === 'win' || G.screen === 'lose') {
@@ -199,7 +208,8 @@ addEventListener('keydown', (e) => {
   if (e.key === 'm' || e.key === 'M') setMuted(!isMuted());
   if (G.screen === 'title' && (e.key === 'Enter' || e.key === ' ')) G.screen = 'menu';
   else if (G.screen === 'gallery') {
-    if (e.key === 'Escape' || e.key === 'g' || e.key === 'G') G.screen = 'menu';
+    if (G.galleryZoom && e.key === 'Escape') G.galleryZoom = null;
+    else if (e.key === 'Escape' || e.key === 'g' || e.key === 'G') G.screen = 'menu';
   }
   else if (G.screen === 'menu') {
     if (e.key === 'g' || e.key === 'G') { G.screen = 'gallery'; return; }
@@ -290,7 +300,7 @@ loadAssets((f) => { G.loadFrac = f; }).then(() => {
     G.screen = 'win'; G.winStars = 3; G.winAt = performance.now() - 1600;
   } else if (shot === 'rules') { G.screen = 'rules'; }
   else if (shot === 'hard') { startLevel(LEVELS[23]); }
-  else if (shot === 'gallery' || shot === 'gallery-finds') { G.screen = 'gallery'; G.galleryTab = shot === 'gallery-finds' ? 'finds' : 'domes'; G.stars = { 0: 3, 1: 2, 2: 2, 3: 3, 4: 1, 18: 2 }; G.collection = ['fruit-coral','flower-pink','mushroom-red','can-coral','flag-coral','crate-star','pumpkin','lantern-warm','signpost','beehive','sunflower','cat-plush']; }
+  else if (shot === 'gallery' || shot === 'gallery-finds') { G.screen = 'gallery'; G.galleryTab = shot === 'gallery-finds' ? 'finds' : 'domes'; G.stars = { 0: 3, 1: 2, 2: 2, 3: 3, 4: 1, 18: 2 }; G.galleryZoom = shot === 'gallery-finds' ? 'cat-plush' : null; G.collection = ['fruit-coral','flower-pink','mushroom-red','can-coral','flag-coral','crate-star','pumpkin','lantern-warm','signpost','beehive','sunflower','cat-plush']; }
   else if (shot === 'menu-s4') { G.screen = 'menu'; G.menuSeason = 3; G.unlocked = 20; G.stars = { 18: 3, 19: 2 }; }
   else G.screen = 'title';
 });
