@@ -92,6 +92,7 @@ export function drawMenu(ctx, G, t) {
     const x = 46 + col * 202, y = 128 + row * 172, w = 186, h = 156;
     const locked = i > G.unlocked;
     ctx.save(); rr(ctx, x, y, w, h, 18); ctx.clip();
+    if (locked) ctx.filter = 'blur(3px) saturate(0.75)';
     const tierIdx = i % 3; // thumbnail mirrors the tier view used in play
     if (tierIdx === 0) cover(ctx, img(`plate:${lv.biome.id}`), x, y, w, h - 44);
     else {
@@ -102,15 +103,27 @@ export function drawMenu(ctx, G, t) {
       cover(ctx, img(`plate:${lv.biome.id}`), x, y, w, h - 44);
       ctx.restore();
     }
+    ctx.filter = 'none';
     ctx.fillStyle = 'rgba(20,24,48,0.92)'; ctx.fillRect(x, y + h - 44, w, 44);
-    if (locked) { ctx.fillStyle = 'rgba(20,24,48,0.55)'; ctx.fillRect(x, y, w, h); }
+    if (locked) {
+      ctx.fillStyle = 'rgba(20,24,48,0.45)'; ctx.fillRect(x, y, w, h - 44);
+      // big clay padlock over the blurred dome
+      const cx = x + w / 2, cy = y + (h - 44) / 2 + 8;
+      ctx.strokeStyle = CREAM; ctx.lineWidth = 9; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.arc(cx, cy - 16, 17, Math.PI, 0); ctx.stroke();
+      rr(ctx, cx - 26, cy - 16, 52, 44, 10);
+      ctx.fillStyle = '#f2c14e'; ctx.fill(); ctx.lineWidth = 4; ctx.strokeStyle = INK; ctx.stroke();
+      ctx.fillStyle = INK;
+      ctx.beginPath(); ctx.arc(cx, cy + 2, 6, 0, 7); ctx.fill();
+      ctx.fillRect(cx - 3, cy + 2, 6, 13);
+    }
     ctx.restore();
     rr(ctx, x, y, w, h, 18);
     ctx.lineWidth = i === G.menuFocus ? 6 : 3;
     ctx.strokeStyle = i === G.menuFocus ? CORAL : INK; ctx.stroke();
     text(ctx, lv.biome.name, x + w / 2, y + h - 30, '600 16px Fredoka, Nunito, sans-serif', CREAM);
     const stars = G.stars[i] || 0;
-    text(ctx, locked ? '🔒 locked' : `${lv.tier.name} · ${lv.tier.diffs} diffs  ${'★'.repeat(stars)}${'☆'.repeat(3 - stars)}`,
+    text(ctx, locked ? 'locked' : `${lv.tier.name} · ${lv.tier.diffs} diffs  ${'★'.repeat(stars)}${'☆'.repeat(3 - stars)}`,
       x + w / 2, y + h - 12, '800 13px Nunito, sans-serif', locked ? '#8a90b8' : MINT);
   });
   pill(ctx, 400, 652, 220, 48, CREAM, '☀ DAILY DOME', INK, 20);

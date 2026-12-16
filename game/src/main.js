@@ -298,7 +298,7 @@ loadAssets((f) => { G.loadFrac = f; }).then(() => {
     const last = G.diffs[4];
     G.popup = { text: `${G.findLog[4]} · +150`, x: 658 + last.slot.x * 596, y: 108 + last.slot.y * 400 - 60, until: Infinity };
     G.toast = `${G.findLog[4]}! 5 to go`; G.toastUntil = Infinity;
-  } else if (shot === 'menu') { G.screen = 'menu'; G.unlocked = 17; G.stars = { 0: 3, 1: 2, 2: 2, 3: 3, 4: 1 }; }
+  } else if (shot === 'menu' || shot === 'menu-locked') { G.screen = 'menu'; G.unlocked = shot === 'menu-locked' ? 2 : 17; G.stars = { 0: 3, 1: 2, 2: 2, 3: 3, 4: 1 }; }
   else if (shot === 'win') {
     startLevel(LEVELS[1]);
     G.diffs.forEach((d) => { d.found = true; });
