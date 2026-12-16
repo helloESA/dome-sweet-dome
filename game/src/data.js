@@ -3,12 +3,12 @@
 // every difference is a generated prop sprite mutated by code at a slot.
 
 export const BIOMES = [
-  { id: 'orchard',  name: 'Coral Orchard',   plate: 'assets/plates/orchard.webp',  accent: '#ff6b57' },
-  { id: 'mushroom', name: 'Mushroom Hollow', plate: 'assets/plates/mushroom.webp', accent: '#7fe3b1' },
-  { id: 'cactus',   name: 'Cactus Conservatory', plate: 'assets/plates/cactus.webp', accent: '#ffb84d' },
-  { id: 'orchid',   name: 'Orchid Observatory',  plate: 'assets/plates/orchid.webp', accent: '#ff8fab' },
-  { id: 'pumpkin',  name: 'Pumpkin Patch Dome',  plate: 'assets/plates/pumpkin.webp', accent: '#ff9e4d' },
-  { id: 'berry',    name: 'Berry Bramble',   plate: 'assets/plates/berry.webp',    accent: '#b388ff' },
+  { id: 'orchard',  name: 'Coral Orchard',   plate: 'assets/plates/orchard.webp',  accent: '#ff6b57', season: 'Season I · First Thaw', lore: "The first tree planted on the Moon still fruits for whoever waters it." },
+  { id: 'mushroom', name: 'Mushroom Hollow', plate: 'assets/plates/mushroom.webp', accent: '#7fe3b1', season: 'Season I · First Thaw', lore: "Spores rode here in a boot tread and never asked permission." },
+  { id: 'cactus',   name: 'Cactus Conservatory', plate: 'assets/plates/cactus.webp', accent: '#ffb84d', season: 'Season II · Long Noon', lore: "These cacti store moonlight the way Earth cacti store rain." },
+  { id: 'orchid',   name: 'Orchid Observatory',  plate: 'assets/plates/orchid.webp', accent: '#ff8fab', season: 'Season II · Long Noon', lore: "Every orchid here is named after a star the gardener misses." },
+  { id: 'pumpkin',  name: 'Pumpkin Patch Dome',  plate: 'assets/plates/pumpkin.webp', accent: '#ff9e4d', season: 'Season III · Harvest Eclipse', lore: "One pumpkin per crew member, carved only when the eclipse allows." },
+  { id: 'berry',    name: 'Berry Bramble',   plate: 'assets/plates/berry.webp',    accent: '#b388ff', season: 'Season III · Harvest Eclipse', lore: "The bramble remembers every hand that ever picked from it." },
 ];
 
 export const TIERS = [

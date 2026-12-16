@@ -76,7 +76,7 @@ export function drawTitle(ctx, G, t) {
   }
   pill(ctx, 355, 578, 270, 60, GREEN, '▶  ENTER THE DOMES', INK, 25);
   pill(ctx, 655, 578, 270, 60, CREAM, '☀  DAILY DOME', INK, 25);
-  text(ctx, '18 domes · 180 differences · 8 mutation types · bloom vine +15s · solar-mirror hints',
+  text(ctx, '3 seasons · 18 domes · 180 differences · bloom vine +15s · solar-mirror hints',
     W / 2, 676, '800 20px Nunito, sans-serif', '#aeb6e8');
 }
 
@@ -85,7 +85,7 @@ export function drawMenu(ctx, G, t) {
   backdrop(ctx, t, G.reduced);
   wordmarkBadge(ctx, 30, 6, 172);
   text(ctx, 'CHOOSE YOUR DOME', W / 2, 52, '600 44px Fredoka, Nunito, sans-serif', CREAM);
-  text(ctx, 'Six biomes, three tiers each. Find every difference before the oxygen runs out.',
+  text(ctx, 'Three seasons, six biomes, three tiers each. Find every difference before the oxygen runs out.',
     W / 2, 92, '800 19px Nunito, sans-serif', '#aeb6e8');
   LEVELS.forEach((lv, i) => {
     const col = i % 6, row = Math.floor(i / 6);
@@ -123,7 +123,7 @@ export function drawMenu(ctx, G, t) {
     ctx.strokeStyle = i === G.menuFocus ? CORAL : INK; ctx.stroke();
     text(ctx, lv.biome.name, x + w / 2, y + h - 30, '600 16px Fredoka, Nunito, sans-serif', CREAM);
     const stars = G.stars[i] || 0;
-    text(ctx, locked ? 'locked' : `${lv.tier.name} · ${lv.tier.diffs} diffs  ${'★'.repeat(stars)}${'☆'.repeat(3 - stars)}`,
+    text(ctx, locked ? lv.biome.season : `${lv.tier.name} · ${lv.tier.diffs} diffs  ${'★'.repeat(stars)}${'☆'.repeat(3 - stars)}`,
       x + w / 2, y + h - 12, '800 13px Nunito, sans-serif', locked ? '#8a90b8' : MINT);
   });
   pill(ctx, 400, 652, 220, 48, CREAM, '☀ DAILY DOME', INK, 20);
@@ -290,7 +290,7 @@ export function drawPlay(ctx, G, t) {
   drawOxygenTank(ctx, G, t);
   pill(ctx, 922, 16, 210, 48, CREAM, `☀ MIRROR ×${G.hints}`, INK, 21);
   pill(ctx, 1146, 16, 108, 48, 'rgba(35,41,70,0.95)', `★ ${G.score}`, CREAM, 21);
-  text(ctx, `${G.level.title} · click a difference in either dome · H hint · P pause`,
+  text(ctx, `${G.level.biome.season} — ${G.level.title} · click a difference in either dome · H hint · P pause`,
     W / 2, 92, '800 18px Nunito, sans-serif', '#aeb6e8');
 
   drawPanel(ctx, G, 'A', t);
@@ -365,6 +365,7 @@ export function drawEnd(ctx, G, t) {
     const stars = '★'.repeat(G.winStars) + '☆'.repeat(3 - G.winStars);
     overlay(ctx, 'DOME COMPLETE!', `${stars}  ·  score ${G.score}  ·  ${Math.ceil(G.timeLeft)}s of oxygen to spare`,
       ['NEXT DOME ▶', 'MENU']);
+    text(ctx, `“${G.level.biome.lore}”`, W / 2, 366, '800 17px Nunito, sans-serif', '#aeb6e8');
   } else {
     overlay(ctx, 'OUT OF OXYGEN', `You found ${G.found} of ${G.diffs.length}. The garden believes in you.`,
       ['↻ TRY AGAIN', 'MENU']);
