@@ -4,7 +4,7 @@
 
 import { LEVELS, SLOTS, PROP_GROUPS, MUTATIONS, MUTATION_LABEL, PROP_NAME, FIND_VERB } from './data.js';
 import { loadAssets } from './assets.js';
-import { drawTitle, drawMenu, drawPlay, drawEnd, drawGallery, drawRules, W, H, PANEL } from './render.js';
+import { drawTitle, drawMenu, drawPlay, drawEnd, drawGallery, drawRules, drawIntro, W, H, PANEL } from './render.js';
 import { sfx, setMuted, isMuted } from './audio.js';
 
 const canvas = document.getElementById('game');
@@ -77,7 +77,7 @@ function startLevel(level, mode = 'campaign', seed = level.seed) {
   Object.assign(G, {
     screen: 'play', diffs, fillers, found: 0, score: 0, misses: 0,
     timeLeft: level.tier.seconds, hints: 3, bloom: 0, streak: 0,
-    paused: false, particles: [], toast: null, hintFx: null, cursor: null, findLog: [], popup: null,
+    paused: false, intro: true, particles: [], toast: null, hintFx: null, cursor: null, findLog: [], popup: null,
   });
   status.textContent = `${level.title}. Find ${diffs.length} differences.`;
 }
@@ -194,6 +194,10 @@ canvas.addEventListener('pointerdown', (e) => {
     return;
   }
   if (G.screen === 'play') {
+    if (G.intro) {
+      if (inRect(p, W / 2 - 140, 520, 280, 62)) G.intro = false;
+      return;
+    }
     if (G.paused) {
       const bw = 240, x0 = W / 2 - (2 * bw + 24) / 2;
       if (inRect(p, x0 + bw + 24, 392, bw, 58)) { G.paused = false; G.screen = 'menu'; }
@@ -282,7 +286,7 @@ function frame(now) {
   ctx.setTransform(scale, 0, 0, scale, (canvas.width - W * scale) / 2, (canvas.height - H * scale) / 2);
   ctx.fillStyle = '#141830'; ctx.fillRect(-W, -H, W * 3, H * 3);
 
-  if (G.screen === 'play' && !G.paused && !params.has('shot')) {
+  if (G.screen === 'play' && !G.paused && !G.intro && !params.has('shot')) {
     G.timeLeft -= dt;
     if (G.timeLeft <= 0) { G.timeLeft = 0; lose(); }
   }
@@ -301,7 +305,7 @@ function frame(now) {
   else if (G.screen === 'menu') drawMenu(ctx, G, now);
   else if (G.screen === 'gallery') drawGallery(ctx, G, now);
   else if (G.screen === 'rules') drawRules(ctx, G, now);
-  else if (G.screen === 'play') drawPlay(ctx, G, now);
+  else if (G.screen === 'play') { drawPlay(ctx, G, now); if (G.intro) drawIntro(ctx, G, now); }
   else drawEnd(ctx, G, now);
 
   if (innerHeight > innerWidth && innerWidth < 700) {
@@ -318,7 +322,7 @@ requestAnimationFrame(frame);
 loadAssets((f) => { G.loadFrac = f; }).then(() => {
   const shot = params.get('shot');
   if (shot === 'cover' || shot === 'play') {
-    startLevel(LEVELS[4]); // Mushroom Hollow · Bloom
+    startLevel(LEVELS[4]); G.intro = false; // Mushroom Hollow · Bloom
     G.diffs.slice(0, 5).forEach((d) => { d.found = true; });
     G.found = 5; G.bloom = 5; G.streak = 5; G.score = 580; G.timeLeft = 86;
     G.findLog = G.diffs.slice(0, 5).map((d) => `${PROP_NAME[(d.b.prop || d.a.prop)] || 'Prop'} ${FIND_VERB[d.type]}`);
@@ -327,7 +331,7 @@ loadAssets((f) => { G.loadFrac = f; }).then(() => {
     G.toast = `${G.findLog[4]}! 5 to go`; G.toastUntil = Infinity;
   } else if (shot === 'menu' || shot === 'menu-locked') { G.screen = 'menu'; G.unlocked = shot === 'menu-locked' ? 2 : 23; G.stars = { 0: 3, 1: 2, 2: 2, 3: 3, 4: 1 }; }
   else if (shot === 'win') {
-    startLevel(LEVELS[1]);
+    startLevel(LEVELS[1]); G.intro = false;
     G.diffs.forEach((d) => { d.found = true; });
     G.found = G.diffs.length; G.score = 1240; G.timeLeft = 38; G.bloom = 3;
     G.screen = 'win'; G.winStars = 3;

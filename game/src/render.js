@@ -471,6 +471,29 @@ function drawFinds(ctx, G) {
   pill(ctx, W / 2 - 110, 636, 220, 52, CREAM, '← BACK', INK, 20);
 }
 
+export function drawIntro(ctx, G, t) {
+  drawPlay(ctx, G, t);
+  ctx.fillStyle = 'rgba(16,19,40,0.78)'; ctx.fillRect(0, 0, W, H);
+  const x = W / 2 - 360, y = 92, w = 720, h = 520;
+  rr(ctx, x, y, w, h, 28);
+  ctx.fillStyle = '#232946'; ctx.fill(); ctx.lineWidth = 5; ctx.strokeStyle = INK; ctx.stroke();
+  text(ctx, G.level.biome.season.toUpperCase(), W / 2, y + 44, '800 17px Nunito, sans-serif', G.level.biome.accent);
+  text(ctx, G.level.title, W / 2, y + 92, '600 42px Fredoka, Nunito, sans-serif', CREAM);
+  text(ctx, `“${G.level.biome.lore}”`, W / 2, y + 132, '800 16px Nunito, sans-serif', '#aeb6e8');
+  const goals = [
+    `🎯  Find all ${G.diffs.length} differences before the oxygen tank empties (${G.level.tier.seconds}s).`,
+    '🌸  Six finds in a streak = full bloom, +15s oxygen.',
+    '☀  Solar mirror hints ×3 sweep a quadrant. Wrong click = moon dust, −5s.',
+    '★★★  No misses + 25s spare for three stars. Every find joins your gallery.',
+  ];
+  goals.forEach((g, i) => {
+    rr(ctx, x + 56, y + 162 + i * 62, w - 112, 50, 14);
+    ctx.fillStyle = 'rgba(20,24,48,0.85)'; ctx.fill();
+    text(ctx, g, x + 84, y + 187 + i * 62, '800 17px Nunito, sans-serif', CREAM, 'left');
+  });
+  pill(ctx, W / 2 - 140, y + 428, 280, 62, GREEN, '▶  START HUNTING', INK, 24);
+}
+
 export function drawEnd(ctx, G, t) {
   drawPlay(ctx, G, t);
   if (G.screen === 'win') {
