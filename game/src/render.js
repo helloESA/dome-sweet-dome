@@ -357,15 +357,15 @@ export function drawPlay(ctx, G, t) {
   if (G.paused) overlay(ctx, 'PAUSED', 'Press P or click to keep hunting', ['▶ RESUME', 'MENU']);
 }
 
-export function overlay(ctx, title, sub, buttons) {
+export function overlay(ctx, title, sub, buttons, tall = false) {
   ctx.fillStyle = 'rgba(16,19,40,0.72)'; ctx.fillRect(0, 0, W, H);
-  rr(ctx, W / 2 - 330, 196, 660, 300, 26);
+  rr(ctx, W / 2 - 330, tall ? 168 : 196, 660, tall ? 356 : 300, 26);
   ctx.fillStyle = '#232946'; ctx.fill(); ctx.lineWidth = 5; ctx.strokeStyle = INK; ctx.stroke();
-  text(ctx, title, W / 2, 268, '600 54px Fredoka, Nunito, sans-serif', CREAM);
-  text(ctx, sub, W / 2, 326, '800 21px Nunito, sans-serif', '#aeb6e8');
+  text(ctx, title, W / 2, tall ? 234 : 268, '600 54px Fredoka, Nunito, sans-serif', CREAM);
+  text(ctx, sub, W / 2, tall ? 362 : 326, '800 21px Nunito, sans-serif', '#aeb6e8');
   buttons.forEach((b, i) => {
     const bw = 240, x = W / 2 - (buttons.length * bw + (buttons.length - 1) * 24) / 2 + i * (bw + 24);
-    pill(ctx, x, 392, bw, 58, i === 0 ? GREEN : CREAM, b, INK, 23);
+    pill(ctx, x, tall ? 440 : 392, bw, 58, i === 0 ? GREEN : CREAM, b, INK, 23);
   });
 }
 
@@ -497,10 +497,33 @@ export function drawIntro(ctx, G, t) {
 export function drawEnd(ctx, G, t) {
   drawPlay(ctx, G, t);
   if (G.screen === 'win') {
-    const stars = '★'.repeat(G.winStars) + '☆'.repeat(3 - G.winStars);
-    overlay(ctx, 'DOME COMPLETE!', `${stars}  ·  score ${G.score}  ·  ${Math.ceil(G.timeLeft)}s of oxygen to spare`,
-      ['NEXT DOME ▶', 'MENU']);
-    text(ctx, `“${G.level.biome.lore}”`, W / 2, 366, '800 17px Nunito, sans-serif', '#aeb6e8');
+    overlay(ctx, 'DOME COMPLETE!', `score ${G.score}  ·  ${Math.ceil(G.timeLeft)}s of oxygen to spare`,
+      ['NEXT DOME ▶', 'MENU'], true);
+    // earned stars pop in one by one with a bounce and sparkle ring
+    const elapsed = G.reduced ? 9999 : performance.now() - (G.winAt || 0);
+    for (let i = 0; i < 3; i++) {
+      const sx = W / 2 + (i - 1) * 86, sy = 304;
+      const local = elapsed - i * 420;
+      const earned = i < G.winStars;
+      let scale = 1;
+      if (earned && local < 0) scale = 0;
+      else if (earned && local < 380) { const k = local / 380; scale = 1.9 - 0.9 * (1 - Math.pow(1 - k, 3)); }
+      if (scale <= 0) continue;
+      ctx.save(); ctx.translate(sx, sy); ctx.scale(scale, scale);
+      text(ctx, earned ? '★' : '☆', 0, 0, '600 64px Fredoka, Nunito, sans-serif', earned ? '#f2c14e' : '#5a608c');
+      ctx.restore();
+      if (earned && local > 0 && local < 520) {
+        const k = local / 520;
+        ctx.strokeStyle = `rgba(242,193,78,${0.75 * (1 - k)})`; ctx.lineWidth = 4;
+        ctx.beginPath(); ctx.arc(sx, sy, 34 + k * 30, 0, 7); ctx.stroke();
+        for (let s = 0; s < 6; s++) {
+          const a = s / 6 * Math.PI * 2 + k;
+          text(ctx, '✦', sx + Math.cos(a) * (40 + k * 26), sy + Math.sin(a) * (40 + k * 26),
+            '800 16px Nunito, sans-serif', `rgba(255,233,168,${1 - k})`);
+        }
+      }
+    }
+    text(ctx, `“${G.level.biome.lore}”`, W / 2, 398, '800 17px Nunito, sans-serif', '#aeb6e8');
   } else {
     overlay(ctx, 'OUT OF OXYGEN', `You found ${G.found} of ${G.diffs.length}. The garden believes in you.`,
       ['↻ TRY AGAIN', 'MENU']);

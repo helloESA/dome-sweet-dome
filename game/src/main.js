@@ -138,7 +138,7 @@ function guess(mx, my, now) {
 }
 
 function win() {
-  G.screen = 'win'; sfx('win');
+  G.screen = 'win'; G.winAt = performance.now(); sfx('win');
   G.winStars = G.misses === 0 && G.timeLeft > 25 ? 3 : G.misses <= 3 ? 2 : 1;
   if (G.mode === 'campaign') {
     const i = G.level.index;
@@ -220,13 +220,13 @@ canvas.addEventListener('pointerdown', (e) => {
     return;
   }
   if (G.screen === 'win' || G.screen === 'lose') {
-    const bw = 240, x0 = W / 2 - (2 * bw + 24) / 2;
-    if (inRect(p, x0, 392, bw, 58)) {
+    const bw = 240, x0 = W / 2 - (2 * bw + 24) / 2, by = G.screen === 'win' ? 440 : 392;
+    if (inRect(p, x0, by, bw, 58)) {
       if (G.screen === 'win' && G.mode === 'campaign' && G.level.index < LEVELS.length - 1)
         startLevel(LEVELS[G.level.index + 1]);
       else if (G.mode === 'endless') startEndless();
       else startLevel(G.level, G.mode);
-    } else if (inRect(p, x0 + bw + 24, 392, bw, 58)) G.screen = 'menu';
+    } else if (inRect(p, x0 + bw + 24, by, bw, 58)) G.screen = 'menu';
   }
 });
 
@@ -334,7 +334,7 @@ loadAssets((f) => { G.loadFrac = f; }).then(() => {
     startLevel(LEVELS[1]); G.intro = false;
     G.diffs.forEach((d) => { d.found = true; });
     G.found = G.diffs.length; G.score = 1240; G.timeLeft = 38; G.bloom = 3;
-    G.screen = 'win'; G.winStars = 3;
+    G.screen = 'win'; G.winStars = 3; G.winAt = performance.now() - 1600;
   } else if (shot === 'rules') { G.screen = 'rules'; }
   else if (shot === 'hard') { startLevel(LEVELS[23]); }
   else if (shot === 'gallery' || shot === 'gallery-finds') { G.screen = 'gallery'; G.galleryTab = shot === 'gallery-finds' ? 'finds' : 'domes'; G.stars = { 0: 3, 1: 2, 2: 2, 3: 3, 4: 1, 18: 2 }; G.collection = ['fruit-coral','flower-pink','mushroom-red','can-coral','flag-coral','crate-star','pumpkin','lantern-warm','signpost','beehive','sunflower','cat-plush']; }
