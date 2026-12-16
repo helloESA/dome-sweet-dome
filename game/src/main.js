@@ -14,7 +14,7 @@ const params = new URLSearchParams(location.search);
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 const G = {
-  screen: 'loading', reduced, menuFocus: 0,
+  screen: 'loading', reduced, menuFocus: 0, menuSeason: 0,
   unlocked: +(localStorage.getItem('dsd-unlocked') || 0),
   stars: JSON.parse(localStorage.getItem('dsd-stars') || '{}'),
   level: LEVELS[0], diffs: [], fillers: [], found: 0, score: 0, misses: 0,
@@ -175,12 +175,15 @@ canvas.addEventListener('pointerdown', (e) => {
     return;
   }
   if (G.screen === 'menu') {
+    for (let s = 0; s < 3; s++)
+      if (inRect(p, 190 + s * 310, 108, 290, 46)) { G.menuSeason = s; G.menuFocus = s * 6; return; }
     for (let i = 0; i < LEVELS.length; i++) {
-      const x = 46 + (i % 6) * 202, y = 128 + Math.floor(i / 6) * 172;
-      if (inRect(p, x, y, 186, 156) && i <= G.unlocked) { G.menuFocus = i; startLevel(LEVELS[i]); return; }
+      if (Math.floor(i / 6) !== (G.menuSeason || 0)) continue;
+      const j = i % 6, x = 46 + (j % 3) * 404, y = 172 + Math.floor(j / 3) * 214;
+      if (inRect(p, x, y, 380, 196) && i <= G.unlocked) { G.menuFocus = i; startLevel(LEVELS[i]); return; }
     }
-    if (inRect(p, 400, 652, 220, 48)) startDaily();
-    else if (inRect(p, 660, 652, 220, 48)) startEndless();
+    if (inRect(p, 400, 616, 220, 52)) startDaily();
+    else if (inRect(p, 660, 616, 220, 52)) startEndless();
     return;
   }
   if (G.screen === 'play') {
@@ -222,10 +225,11 @@ addEventListener('keydown', (e) => {
   if (e.key === 'm' || e.key === 'M') setMuted(!isMuted());
   if (G.screen === 'title' && (e.key === 'Enter' || e.key === ' ')) G.screen = 'menu';
   else if (G.screen === 'menu') {
-    if (e.key === 'ArrowRight') G.menuFocus = Math.min(LEVELS.length - 1, G.menuFocus + 1);
-    if (e.key === 'ArrowLeft') G.menuFocus = Math.max(0, G.menuFocus - 1);
-    if (e.key === 'ArrowDown') G.menuFocus = Math.min(LEVELS.length - 1, G.menuFocus + 6);
-    if (e.key === 'ArrowUp') G.menuFocus = Math.max(0, G.menuFocus - 6);
+    if (e.key === 'ArrowRight') { G.menuSeason = Math.min(2, (G.menuSeason || 0) + 1); G.menuFocus = G.menuSeason * 6; }
+    if (e.key === 'ArrowLeft') { G.menuSeason = Math.max(0, (G.menuSeason || 0) - 1); G.menuFocus = G.menuSeason * 6; }
+    if (e.key === 'ArrowDown') G.menuFocus = Math.min((G.menuSeason || 0) * 6 + 5, G.menuFocus + 3);
+    if (e.key === 'ArrowUp') G.menuFocus = Math.max((G.menuSeason || 0) * 6, G.menuFocus - 3);
+    if (e.key === 'Tab') { e.preventDefault(); G.menuFocus = (G.menuSeason || 0) * 6 + ((G.menuFocus % 6) + 1) % 6; }
     if (e.key === 'Enter' && G.menuFocus <= G.unlocked) startLevel(LEVELS[G.menuFocus]);
   } else if (G.screen === 'play') {
     if (e.key === 'p' || e.key === 'P' || e.key === 'Escape') G.paused = !G.paused;

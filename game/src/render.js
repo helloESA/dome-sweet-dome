@@ -81,53 +81,61 @@ export function drawTitle(ctx, G, t) {
 }
 
 // ---- menu ----------------------------------------------------------------
+export const SEASONS = ['Season I · First Thaw', 'Season II · Long Noon', 'Season III · Harvest Eclipse'];
 export function drawMenu(ctx, G, t) {
   backdrop(ctx, t, G.reduced);
   wordmarkBadge(ctx, 30, 6, 172);
-  text(ctx, 'CHOOSE YOUR DOME', W / 2, 52, '600 44px Fredoka, Nunito, sans-serif', CREAM);
-  text(ctx, 'Three seasons, six biomes, three tiers each. Find every difference before the oxygen runs out.',
-    W / 2, 92, '800 19px Nunito, sans-serif', '#aeb6e8');
+  text(ctx, 'CHOOSE YOUR DOME', W / 2 + 60, 50, '600 44px Fredoka, Nunito, sans-serif', CREAM);
+  text(ctx, 'Find every difference before the oxygen runs out.',
+    W / 2 + 60, 88, '800 19px Nunito, sans-serif', '#aeb6e8');
+  const season = G.menuSeason || 0;
+  SEASONS.forEach((name, s) => {
+    const x = 190 + s * 310;
+    pill(ctx, x, 108, 290, 46, s === season ? GREEN : 'rgba(35,41,70,0.95)', name,
+      s === season ? INK : '#aeb6e8', 20);
+  });
   LEVELS.forEach((lv, i) => {
-    const col = i % 6, row = Math.floor(i / 6);
-    const x = 46 + col * 202, y = 128 + row * 172, w = 186, h = 156;
+    if (Math.floor(i / 6) !== season) return;
+    const j = i % 6, col = j % 3, row = Math.floor(j / 3);
+    const x = 46 + col * 404, y = 172 + row * 214, w = 380, h = 196;
     const locked = i > G.unlocked;
-    ctx.save(); rr(ctx, x, y, w, h, 18); ctx.clip();
-    if (locked) ctx.filter = 'blur(3px) saturate(0.75)';
+    ctx.save(); rr(ctx, x, y, w, h, 20); ctx.clip();
+    if (locked) ctx.filter = 'blur(4px) saturate(0.75)';
     const tierIdx = i % 3; // thumbnail mirrors the tier view used in play
-    if (tierIdx === 0) cover(ctx, img(`plate:${lv.biome.id}`), x, y, w, h - 44);
+    if (tierIdx === 0) cover(ctx, img(`plate:${lv.biome.id}`), x, y, w, h - 56);
     else {
       ctx.save();
-      ctx.translate(x + w / 2, y + (h - 44) / 2);
+      ctx.translate(x + w / 2, y + (h - 56) / 2);
       const zoom = tierIdx === 2 ? 1.18 : 1;
-      ctx.scale(-zoom, zoom); ctx.translate(-(x + w / 2), -(y + (h - 44) / 2));
-      cover(ctx, img(`plate:${lv.biome.id}`), x, y, w, h - 44);
+      ctx.scale(-zoom, zoom); ctx.translate(-(x + w / 2), -(y + (h - 56) / 2));
+      cover(ctx, img(`plate:${lv.biome.id}`), x, y, w, h - 56);
       ctx.restore();
     }
     ctx.filter = 'none';
-    ctx.fillStyle = 'rgba(20,24,48,0.92)'; ctx.fillRect(x, y + h - 44, w, 44);
+    ctx.fillStyle = 'rgba(20,24,48,0.92)'; ctx.fillRect(x, y + h - 56, w, 56);
     if (locked) {
-      ctx.fillStyle = 'rgba(20,24,48,0.45)'; ctx.fillRect(x, y, w, h - 44);
-      // big clay padlock over the blurred dome
-      const cx = x + w / 2, cy = y + (h - 44) / 2 + 8;
-      ctx.strokeStyle = CREAM; ctx.lineWidth = 9; ctx.lineCap = 'round';
-      ctx.beginPath(); ctx.arc(cx, cy - 16, 17, Math.PI, 0); ctx.stroke();
-      rr(ctx, cx - 26, cy - 16, 52, 44, 10);
-      ctx.fillStyle = '#f2c14e'; ctx.fill(); ctx.lineWidth = 4; ctx.strokeStyle = INK; ctx.stroke();
+      ctx.fillStyle = 'rgba(20,24,48,0.45)'; ctx.fillRect(x, y, w, h - 56);
+      const cx = x + w / 2, cy = y + (h - 56) / 2 + 10;
+      ctx.strokeStyle = CREAM; ctx.lineWidth = 12; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.arc(cx, cy - 22, 23, Math.PI, 0); ctx.stroke();
+      rr(ctx, cx - 35, cy - 22, 70, 58, 12);
+      ctx.fillStyle = '#f2c14e'; ctx.fill(); ctx.lineWidth = 5; ctx.strokeStyle = INK; ctx.stroke();
       ctx.fillStyle = INK;
-      ctx.beginPath(); ctx.arc(cx, cy + 2, 6, 0, 7); ctx.fill();
-      ctx.fillRect(cx - 3, cy + 2, 6, 13);
+      ctx.beginPath(); ctx.arc(cx, cy + 3, 8, 0, 7); ctx.fill();
+      ctx.fillRect(cx - 4, cy + 3, 8, 17);
     }
     ctx.restore();
-    rr(ctx, x, y, w, h, 18);
+    rr(ctx, x, y, w, h, 20);
     ctx.lineWidth = i === G.menuFocus ? 6 : 3;
     ctx.strokeStyle = i === G.menuFocus ? CORAL : INK; ctx.stroke();
-    text(ctx, lv.biome.name, x + w / 2, y + h - 30, '600 16px Fredoka, Nunito, sans-serif', CREAM);
+    text(ctx, lv.biome.name, x + w / 2, y + h - 38, '600 22px Fredoka, Nunito, sans-serif', CREAM);
     const stars = G.stars[i] || 0;
-    text(ctx, locked ? lv.biome.season : `${lv.tier.name} · ${lv.tier.diffs} diffs  ${'★'.repeat(stars)}${'☆'.repeat(3 - stars)}`,
-      x + w / 2, y + h - 12, '800 13px Nunito, sans-serif', locked ? '#8a90b8' : MINT);
+    text(ctx, locked ? 'locked' : `${lv.tier.name} · ${lv.tier.diffs} diffs  ${'★'.repeat(stars)}${'☆'.repeat(3 - stars)}`,
+      x + w / 2, y + h - 14, '800 16px Nunito, sans-serif', locked ? '#8a90b8' : MINT);
   });
-  pill(ctx, 400, 652, 220, 48, CREAM, '☀ DAILY DOME', INK, 20);
-  pill(ctx, 660, 652, 220, 48, GREEN, '∞ ENDLESS', INK, 20);
+  pill(ctx, 400, 616, 220, 52, CREAM, '☀ DAILY DOME', INK, 20);
+  pill(ctx, 660, 616, 220, 52, GREEN, '∞ ENDLESS', INK, 20);
+  text(ctx, '← → switch season', W / 2, 700, '800 15px Nunito, sans-serif', '#8a90b8');
 }
 
 // ---- play ----------------------------------------------------------------
