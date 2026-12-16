@@ -95,11 +95,12 @@ export function drawMenu(ctx, G, t) {
     const tierIdx = i % 3; // thumbnail mirrors the tier view used in play
     if (tierIdx === 0) cover(ctx, img(`plate:${lv.biome.id}`), x, y, w, h - 44);
     else {
+      ctx.save();
       ctx.translate(x + w / 2, y + (h - 44) / 2);
       const zoom = tierIdx === 2 ? 1.18 : 1;
       ctx.scale(-zoom, zoom); ctx.translate(-(x + w / 2), -(y + (h - 44) / 2));
       cover(ctx, img(`plate:${lv.biome.id}`), x, y, w, h - 44);
-      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.restore();
     }
     ctx.fillStyle = 'rgba(20,24,48,0.92)'; ctx.fillRect(x, y + h - 44, w, 44);
     if (locked) { ctx.fillStyle = 'rgba(20,24,48,0.55)'; ctx.fillRect(x, y, w, h); }
