@@ -474,16 +474,16 @@ function drawFinds(ctx, G) {
     }
     ctx.restore();
     rr(ctx, x, y, w, h, 16); ctx.lineWidth = 3; ctx.strokeStyle = INK; ctx.stroke();
-    text(ctx, got ? PROP_NAME[id] : '???', x + w / 2, y + 104, '600 14px Fredoka, Nunito, sans-serif', got ? CREAM : '#8a90b8');
+    text(ctx, got ? PROP_NAME[id] : '???', x + w / 2, y + 104, '600 13px Fredoka, Nunito, sans-serif', got ? CREAM : '#8a90b8');
     if (got) {
       const words = PROP_LORE[id].split(' '); let line = '', ly = y + 118, lines = 0;
       for (const word of words) {
-        if ((line + ' ' + word).trim().length > 21 && lines < 2) {
-          text(ctx, line.trim(), x + w / 2, ly, '800 10px Nunito, sans-serif', '#aeb6e8');
+        if ((line + ' ' + word).trim().length > 25 && lines < 2) {
+          text(ctx, line.trim(), x + w / 2, ly, '800 9px Nunito, sans-serif', '#aeb6e8');
           ly += 12; lines++; line = word;
         } else line += ' ' + word;
       }
-      text(ctx, line.trim().slice(0, 23), x + w / 2, ly, '800 10px Nunito, sans-serif', '#aeb6e8');
+      text(ctx, line.trim().slice(0, 23), x + w / 2, ly, '800 9px Nunito, sans-serif', '#aeb6e8');
     } else {
       text(ctx, 'not found yet', x + w / 2, y + 124, '800 11px Nunito, sans-serif', '#8a90b8');
     }
