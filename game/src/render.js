@@ -2,7 +2,7 @@
 // Generated plates/sprites are composited here with contact shadows, glass
 // tint and grain so every prop sits in the scene's light, never pasted on.
 
-import { LEVELS, BIOMES, MUTATION_LABEL, PROP_NAME, PROP_LORE } from './data.js';
+import { LEVELS, BIOMES, MUTATION_LABEL, PROP_NAME, PROP_LORE, buildDiffs } from './data.js';
 import { img } from './assets.js';
 
 export const W = 1280, H = 720;
@@ -83,6 +83,34 @@ export function drawTitle(ctx, G, t) {
 
 // ---- menu ----------------------------------------------------------------
 export const SEASONS = ['Season I · First Thaw', 'Season II · Long Noon', 'Season III · Harvest Eclipse', 'Season IV · Hard Frostfire'];
+// Menu preview = the same dome A the player will hunt in: bottom-anchored
+// plate crop (soil + gardener, like gameplay) with the seeded props drawn in.
+function drawPreview(ctx, lv, x, y, w, h) {
+  const plate = img(`plate:${lv.biome.id}`);
+  if (!plate) return;
+  const tierIdx = lv.index % 3;
+  ctx.save();
+  if (tierIdx > 0) { ctx.translate(x + w / 2, y); ctx.scale(-1, 1); ctx.translate(-(x + w / 2), -y); }
+  const scale = Math.max(w / plate.width, h / plate.height);
+  const dw = plate.width * scale, dh = plate.height * scale;
+  ctx.drawImage(plate, x + (w - dw) / 2, y + h - dh, dw, dh);
+  const { diffs, fillers } = buildDiffs(lv, lv.seed);
+  const y0 = 1 - h / dh; // visible plate band, bottom anchored
+  const drawProp = (slot, propId) => {
+    if (!propId) return;
+    const sprite = img(`prop:${propId}`);
+    if (!sprite) return;
+    const px = x + (0.08 + slot.x * 0.84) * w;
+    const py = y + ((slot.y - y0) / (1 - y0)) * h;
+    const pw = slot.w * w * 0.84;
+    const ph = pw * sprite.height / sprite.width;
+    ctx.drawImage(sprite, px - pw / 2, py - ph, pw, ph);
+  };
+  fillers.forEach((f) => drawProp(f.slot, f.prop));
+  diffs.forEach((d) => drawProp(d.slot, d.a.prop));
+  ctx.restore();
+}
+
 export function drawMenu(ctx, G, t) {
   backdrop(ctx, t, G.reduced);
   wordmarkBadge(ctx, 30, 6, 172);
@@ -102,16 +130,7 @@ export function drawMenu(ctx, G, t) {
     const locked = i > G.unlocked;
     ctx.save(); rr(ctx, x, y, w, h, 20); ctx.clip();
     if (locked) ctx.filter = 'blur(4px) saturate(0.75)';
-    const tierIdx = i % 3; // thumbnail mirrors the tier view used in play
-    if (tierIdx === 0) cover(ctx, img(`plate:${lv.biome.id}`), x, y, w, h - 56);
-    else {
-      ctx.save();
-      ctx.translate(x + w / 2, y + (h - 56) / 2);
-      const zoom = tierIdx === 2 ? 1.18 : 1;
-      ctx.scale(-zoom, zoom); ctx.translate(-(x + w / 2), -(y + (h - 56) / 2));
-      cover(ctx, img(`plate:${lv.biome.id}`), x, y, w, h - 56);
-      ctx.restore();
-    }
+    drawPreview(ctx, lv, x, y, w, h - 56);
     ctx.filter = 'none';
     ctx.fillStyle = 'rgba(20,24,48,0.92)'; ctx.fillRect(x, y + h - 56, w, 56);
     if (locked) {

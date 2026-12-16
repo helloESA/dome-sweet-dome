@@ -135,3 +135,52 @@ export const PROP_LORE = {
   'rover-wheel': 'A spare wheel, kept polished for luck.',
   'solar-panel': 'Drinks the long noon and shares it with the roots.',
 };
+
+// ---- seeded difference builder (shared by play + menu preview) ----
+function rng(seed) {
+  let s = seed >>> 0;
+  return () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; };
+}
+const shuffled = (arr, rand) => arr.map((v) => [rand(), v]).sort((a, b) => a[0] - b[0]).map(([, v]) => v);
+
+// tier view: Bloom mirrors the dome (astronaut right), Eclipse mirrors + zooms
+function viewSlot(slot, tier) {
+  const z = tier.zoom || 1;
+  let x = 0.5 + (slot.x - 0.5) * z;
+  const y = 0.5 + (slot.y - 0.55) * z;
+  if (tier.flip) x = 1 - x;
+  return { ...slot, x, y, w: slot.w * z };
+}
+
+export function buildDiffs(level, seed) {
+  const rand = rng(seed);
+  const slots = shuffled(SLOTS.map((s) => viewSlot(s, level.tier)), rand);
+  const types = shuffled(MUTATIONS, rand);
+  const diffs = [], used = new Set();
+  slots.slice(0, level.tier.diffs).forEach((slot, i) => {
+    used.add(slot.id);
+    const group = PROP_GROUPS[slot.group];
+    const base = group[Math.floor(rand() * group.length)];
+    const other = group.find((p) => p !== base) || base;
+    let type = types[i % types.length];
+    if (type === 'swap' && other === base) type = 'recolor';
+    if (type === 'lit' && slot.group !== 'hang') type = 'recolor';
+    const a = { slot, prop: base }, b = { slot, prop: base };
+    if (type === 'swap') b.prop = other;
+    else if (type === 'missing') b.prop = null;
+    else if (type === 'extra') a.prop = null;
+    else if (type === 'recolor') b.hue = 65 + Math.floor(rand() * 60);
+    else if (type === 'moved') b.dx = (rand() > 0.5 ? 1 : -1) * 0.05;
+    else if (type === 'mirrored') b.mirror = true;
+    else if (type === 'resized') b.scale = rand() > 0.5 ? 1.38 : 0.68;
+    else if (type === 'lit') b.lit = true;
+    diffs.push({ slot, type, a, b, found: false });
+  });
+  // remaining slots hold identical props in both domes (or stay empty)
+  const fillers = slots.filter((s) => !used.has(s.id) && rand() > 0.35).map((slot) => {
+    const group = PROP_GROUPS[slot.group];
+    return { slot, prop: group[Math.floor(rand() * group.length)] };
+  });
+  return { diffs, fillers };
+}
+
