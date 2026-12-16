@@ -463,30 +463,18 @@ function drawFinds(ctx, G) {
     ctx.save(); rr(ctx, x, y, w, h, 16); ctx.clip();
     ctx.fillStyle = 'rgba(20,24,48,0.94)';
     ctx.fillRect(x, y, w, h);
-    if (got) { ctx.fillStyle = 'rgba(255,243,214,0.96)'; rr(ctx, x + 8, y + 8, w - 16, 80, 12); ctx.fill(); }
+    if (got) { ctx.fillStyle = 'rgba(255,243,214,0.96)'; rr(ctx, x + 8, y + 8, w - 16, 92, 12); ctx.fill(); }
     const sprite = img(`prop:${id}`);
     if (sprite) {
       if (!got) ctx.filter = 'brightness(0) opacity(0.35)';
-      const k = Math.min(88 / sprite.width, 72 / sprite.height);
+      const k = Math.min(92 / sprite.width, 84 / sprite.height);
       const sw = sprite.width * k, sh = sprite.height * k;
-      ctx.drawImage(sprite, x + (w - sw) / 2, y + 12 + (72 - sh) / 2, sw, sh);
+      ctx.drawImage(sprite, x + (w - sw) / 2, y + 12 + (84 - sh) / 2, sw, sh);
       ctx.filter = 'none';
     }
     ctx.restore();
     rr(ctx, x, y, w, h, 16); ctx.lineWidth = 3; ctx.strokeStyle = INK; ctx.stroke();
-    text(ctx, got ? PROP_NAME[id] : '???', x + w / 2, y + 104, '600 13px Fredoka, Nunito, sans-serif', got ? CREAM : '#8a90b8');
-    if (got) {
-      const words = PROP_LORE[id].split(' '); let line = '', ly = y + 118, lines = 0;
-      for (const word of words) {
-        if ((line + ' ' + word).trim().length > 25 && lines < 2) {
-          text(ctx, line.trim(), x + w / 2, ly, '800 9px Nunito, sans-serif', '#aeb6e8');
-          ly += 12; lines++; line = word;
-        } else line += ' ' + word;
-      }
-      text(ctx, line.trim().slice(0, 23), x + w / 2, ly, '800 9px Nunito, sans-serif', '#aeb6e8');
-    } else {
-      text(ctx, 'not found yet', x + w / 2, y + 124, '800 11px Nunito, sans-serif', '#8a90b8');
-    }
+    text(ctx, got ? PROP_NAME[id] : '???', x + w / 2, y + 118, '600 15px Fredoka, Nunito, sans-serif', got ? CREAM : '#8a90b8');
   });
   pill(ctx, W / 2 - 110, 636, 220, 52, CREAM, '← BACK', INK, 20);
 }
