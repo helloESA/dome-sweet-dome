@@ -489,7 +489,7 @@ export function drawIntro(ctx, G, t) {
   goals.forEach((g, i) => {
     rr(ctx, x + 56, y + 162 + i * 62, w - 112, 50, 14);
     ctx.fillStyle = 'rgba(20,24,48,0.85)'; ctx.fill();
-    text(ctx, g, x + 84, y + 187 + i * 62, '800 17px Nunito, sans-serif', CREAM, 'left');
+    text(ctx, g, x + 84, y + 187 + i * 62, `800 ${fitSize(ctx, g, 17, w - 196, 'Nunito, sans-serif', 800)}px Nunito, sans-serif`, CREAM, 'left');
   });
   pill(ctx, W / 2 - 140, y + 428, 280, 62, GREEN, '▶  START HUNTING', INK, 24);
 }
