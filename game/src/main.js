@@ -2,7 +2,7 @@
 // Two generated moon-greenhouse domes; click every difference before the
 // oxygen gauge empties. Finds grow the bloom vine; a full bloom pays +15s.
 
-import { LEVELS, SLOTS, PROP_GROUPS, MUTATIONS, MUTATION_LABEL } from './data.js';
+import { LEVELS, SLOTS, PROP_GROUPS, MUTATIONS, MUTATION_LABEL, PROP_NAME, FIND_VERB } from './data.js';
 import { loadAssets } from './assets.js';
 import { drawTitle, drawMenu, drawPlay, drawEnd, W, H, PANEL } from './render.js';
 import { sfx, setMuted, isMuted } from './audio.js';
@@ -19,7 +19,7 @@ const G = {
   stars: JSON.parse(localStorage.getItem('dsd-stars') || '{}'),
   level: LEVELS[0], diffs: [], fillers: [], found: 0, score: 0, misses: 0,
   timeLeft: 0, hints: 3, bloom: 0, streak: 0, paused: false,
-  particles: [], toast: null, toastUntil: 0, hintFx: null, cursor: null,
+  particles: [], toast: null, toastUntil: 0, hintFx: null, cursor: null, findLog: [], popup: null,
   winStars: 0, mode: 'campaign', endlessRound: 0, loadFrac: 0,
 };
 
@@ -77,7 +77,7 @@ function startLevel(level, mode = 'campaign', seed = level.seed) {
   Object.assign(G, {
     screen: 'play', diffs, fillers, found: 0, score: 0, misses: 0,
     timeLeft: level.tier.seconds, hints: 3, bloom: 0, streak: 0,
-    paused: false, particles: [], toast: null, hintFx: null, cursor: null,
+    paused: false, particles: [], toast: null, hintFx: null, cursor: null, findLog: [], popup: null,
   });
   status.textContent = `${level.title}. Find ${diffs.length} differences.`;
 }
@@ -108,10 +108,15 @@ function guess(mx, my, now) {
     Math.max(d.slot.w / 2, 0.062));
   if (hit) {
     hit.found = true; G.found++; G.streak++;
-    G.score += 100 + G.streak * 10;
+    const pts = 100 + G.streak * 10;
+    G.score += pts;
     G.bloom = Math.min(6, G.bloom + 1);
     burst(mx, my, '#7fe3b1'); sfx('find');
-    toast(`${MUTATION_LABEL[hit.type]}! ${G.diffs.length - G.found} to go`, now);
+    const propName = PROP_NAME[(hit.b.prop || hit.a.prop)] || 'Prop';
+    const entry = `${propName} ${FIND_VERB[hit.type]}`;
+    G.findLog.push(entry);
+    G.popup = { text: `${entry} · +${pts}`, x: mx, y: my, until: now + 2100 };
+    toast(`${entry}! ${G.diffs.length - G.found} to go`, now);
     if (G.bloom >= 6) {
       G.bloom = 0; G.timeLeft += 15; G.score += 150;
       burst(W / 2, 360, '#ff6b57', 30); sfx('bloom');
@@ -284,7 +289,10 @@ loadAssets((f) => { G.loadFrac = f; }).then(() => {
     startLevel(LEVELS[4]); // Mushroom Hollow · Bloom
     G.diffs.slice(0, 5).forEach((d) => { d.found = true; });
     G.found = 5; G.bloom = 5; G.streak = 5; G.score = 580; G.timeLeft = 86;
-    G.toast = 'Swapped! 5 to go'; G.toastUntil = Infinity;
+    G.findLog = G.diffs.slice(0, 5).map((d) => `${PROP_NAME[(d.b.prop || d.a.prop)] || 'Prop'} ${FIND_VERB[d.type]}`);
+    const last = G.diffs[4];
+    G.popup = { text: `${G.findLog[4]} · +150`, x: 658 + last.slot.x * 596, y: 108 + last.slot.y * 400 - 60, until: Infinity };
+    G.toast = `${G.findLog[4]}! 5 to go`; G.toastUntil = Infinity;
   } else if (shot === 'menu') { G.screen = 'menu'; G.unlocked = 17; G.stars = { 0: 3, 1: 2, 2: 2, 3: 3, 4: 1 }; }
   else if (shot === 'win') {
     startLevel(LEVELS[1]);

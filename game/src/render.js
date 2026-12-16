@@ -168,10 +168,10 @@ function drawPanel(ctx, G, side, t) {
     const pw2 = d.slot.w * w * (entry.scale || 1);
     const ph2 = spr ? pw2 * spr.height / spr.width : pw2;
     const cx = x + (d.slot.x + (entry.dx || 0)) * w, cy = y + d.slot.y * h - ph2 / 2;
-    ctx.strokeStyle = CORAL; ctx.lineWidth = 6;
+    ctx.strokeStyle = CREAM; ctx.lineWidth = 9;
     ctx.beginPath(); ctx.arc(cx, cy, Math.max(30, pw2 * 0.52), 0, 7); ctx.stroke();
-    ctx.strokeStyle = CREAM; ctx.lineWidth = 2; ctx.setLineDash([6, 8]);
-    ctx.beginPath(); ctx.arc(cx, cy, Math.max(30, pw2 * 0.52), 0, 7); ctx.stroke(); ctx.setLineDash([]);
+    ctx.strokeStyle = CORAL; ctx.lineWidth = 5;
+    ctx.beginPath(); ctx.arc(cx, cy, Math.max(30, pw2 * 0.52), 0, 7); ctx.stroke();
     text(ctx, '✓', cx + Math.max(30, pw2 * 0.52) * 0.8, cy - Math.max(30, pw2 * 0.52) * 0.8, '800 22px Nunito, sans-serif', MINT);
   }
   if (G.cursor && G.cursor.side === side) {
@@ -293,10 +293,10 @@ export function drawPlay(ctx, G, t) {
     ctx.beginPath(); ctx.arc(fx, fy, 8, 0, 7); ctx.fill(); ctx.stroke();
   }
   text(ctx, `STREAK ×${G.streak}`, 880, 552, '600 26px Fredoka, Nunito, sans-serif', CREAM);
-  const foundLabels = G.diffs.filter((d) => d.found).map((d) => MUTATION_LABEL[d.type]);
-  const tray = foundLabels.length
-    ? (foundLabels.length > 4 ? `+${foundLabels.length - 4} · ` : '') + foundLabels.slice(-4).join(' · ')
-    : 'finds will bloom here';
+  const log = G.findLog || [];
+  const tray = log.length
+    ? (log.length > 2 ? `+${log.length - 2} · ` : '') + log.slice(-2).join(' · ')
+    : 'finds will bloom here, by name';
   const trayPx = fitSize(ctx, tray, 15, 330, 'Nunito, sans-serif', 800);
   text(ctx, tray, 1024, 592, `800 ${trayPx}px Nunito, sans-serif`, '#aeb6e8', 'right');
   pill(ctx, 1046, 548, 180, 52, CREAM, '❚❚ PAUSE', INK, 21);
@@ -313,6 +313,12 @@ export function drawPlay(ctx, G, t) {
     vg.addColorStop(0, 'rgba(255,80,60,0)');
     vg.addColorStop(1, `rgba(255,80,60,${0.10 + beat * 0.22})`);
     ctx.fillStyle = vg; ctx.fillRect(0, 0, W, 720);
+  }
+  if (G.popup && performance.now() < G.popup.until) {
+    const pw = Math.min(430, 40 + G.popup.text.length * 9.5);
+    const px = Math.max(30, Math.min(W - pw - 30, G.popup.x - pw / 2));
+    const py = Math.max(84, G.popup.y - 58);
+    pill(ctx, px, py, pw, 42, 'rgba(20,24,48,0.94)', `✦ ${G.popup.text}`, MINT, 19);
   }
   if (G.toast) pill(ctx, W / 2 - 190, 660, 380, 46, 'rgba(20,24,48,0.92)', G.toast, CREAM, 20);
   if (G.paused) overlay(ctx, 'PAUSED', 'Press P or click to keep hunting', ['▶ RESUME', 'MENU']);

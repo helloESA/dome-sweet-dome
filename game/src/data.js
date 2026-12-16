@@ -67,3 +67,24 @@ export const MUTATION_LABEL = {
   swap: 'Swapped', missing: 'Missing', extra: 'Extra', recolor: 'Recolored',
   moved: 'Moved', mirrored: 'Mirrored', resized: 'Resized', lit: 'Lit up',
 };
+
+// Human names for every prop, so each find is logged by name, not just type.
+export const PROP_NAME = {
+  'fruit-coral': 'Coral fruit', 'fruit-gold': 'Golden fruit',
+  'flower-pink': 'Pink bloom', 'flower-yellow': 'Yellow bloom',
+  'mushroom-red': 'Red mushroom', 'mushroom-teal': 'Teal mushroom',
+  'can-coral': 'Coral watering can', 'can-mint': 'Mint watering can',
+  'flag-coral': 'Coral flag', 'flag-mint': 'Mint flag',
+  'crate-star': 'Star crate', 'crate-moon': 'Moon crate',
+  pumpkin: 'Pumpkin', gourd: 'Gourd',
+  'lantern-warm': 'Warm lantern', 'lantern-mint': 'Mint lantern',
+  signpost: 'Signpost', telescope: 'Telescope', beehive: 'Beehive',
+  'honey-jar': 'Honey jar', 'berry-pot': 'Berry pot', 'cactus-pot': 'Cactus pot',
+  'orchid-pot': 'Orchid pot', sunflower: 'Sunflower', 'cat-plush': 'Cat plush',
+  'rover-wheel': 'Rover wheel', 'solar-panel': 'Solar panel',
+};
+export const FIND_VERB = {
+  swap: 'swapped species', missing: 'vanished', extra: 'sprouted extra',
+  recolor: 'changed colour', moved: 'shifted place', mirrored: 'flipped round',
+  resized: 'grew oddly', lit: 'lit up',
+};
