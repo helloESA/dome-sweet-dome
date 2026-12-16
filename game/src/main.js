@@ -2,10 +2,10 @@
 // Two generated moon-greenhouse domes; click every difference before the
 // oxygen gauge empties. Finds grow the bloom vine; a full bloom pays +15s.
 
-import { LEVELS, SLOTS, PROP_GROUPS, MUTATIONS, MUTATION_LABEL, PROP_NAME, FIND_VERB, buildDiffs } from './data.js';
-import { loadAssets } from './assets.js';
-import { drawTitle, drawMenu, drawPlay, drawEnd, drawGallery, drawRules, drawIntro, W, H, PANEL } from './render.js';
-import { sfx, setMuted, isMuted } from './audio.js';
+import { LEVELS, SLOTS, PROP_GROUPS, MUTATIONS, MUTATION_LABEL, PROP_NAME, FIND_VERB, buildDiffs } from './data.js?v=9b937c9';
+import { loadAssets } from './assets.js?v=9b937c9';
+import { drawTitle, drawMenu, drawPlay, drawEnd, drawGallery, drawRules, drawIntro, W, H, PANEL } from './render.js?v=9b937c9';
+import { sfx, setMuted, isMuted } from './audio.js?v=9b937c9';
 
 const canvas = document.getElementById('game');
 const ctx = canvas.getContext('2d');

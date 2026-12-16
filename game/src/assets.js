@@ -1,7 +1,7 @@
 // Dome Sweet Dome — asset loading: logo, biome plates, prop sprites.
 // Everything is a local file under game/assets; no network at play time.
 
-import { BIOMES, ALL_PROPS } from './data.js';
+import { BIOMES, ALL_PROPS } from './data.js?v=9b937c9';
 
 export const images = new Map();
 let loaded = false;

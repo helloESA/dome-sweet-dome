@@ -2,8 +2,8 @@
 // Generated plates/sprites are composited here with contact shadows, glass
 // tint and grain so every prop sits in the scene's light, never pasted on.
 
-import { LEVELS, BIOMES, MUTATION_LABEL, PROP_NAME, PROP_LORE, buildDiffs } from './data.js';
-import { img } from './assets.js';
+import { LEVELS, BIOMES, MUTATION_LABEL, PROP_NAME, PROP_LORE, buildDiffs } from './data.js?v=9b937c9';
+import { img } from './assets.js?v=9b937c9';
 
 export const W = 1280, H = 720;
 export const PANEL = { y: 108, h: 400, w: 596, ax: 26, bx: 658 };
