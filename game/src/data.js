@@ -12,9 +12,9 @@ export const BIOMES = [
 ];
 
 export const TIERS = [
-  { id: 'sprout',  name: 'Sprout',  diffs: 6,  seconds: 140 },
-  { id: 'bloom',   name: 'Bloom',   diffs: 10, seconds: 130 },
-  { id: 'eclipse', name: 'Eclipse', diffs: 14, seconds: 120 },
+  { id: 'sprout',  name: 'Sprout',  diffs: 6,  seconds: 140, flip: false, zoom: 1 },
+  { id: 'bloom',   name: 'Bloom',   diffs: 10, seconds: 130, flip: true,  zoom: 1 },
+  { id: 'eclipse', name: 'Eclipse', diffs: 14, seconds: 120, flip: true,  zoom: 1.1 },
 ];
 
 // 18 domes = 6 biomes x 3 tiers. 6 x (6+10+14) = 180 curated differences.

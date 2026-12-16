@@ -126,7 +126,18 @@ function drawProp(ctx, entry, px, py, pw, ph, t, reduced) {
 function drawPanel(ctx, G, side, t) {
   const x = side === 'A' ? PANEL.ax : PANEL.bx, y = PANEL.y, w = PANEL.w, h = PANEL.h;
   ctx.save(); rr(ctx, x, y, w, h, 22); ctx.clip();
-  cover(ctx, img(`plate:${G.level.biome.id}`), x, y, w, h);
+  const plate = img(`plate:${G.level.biome.id}`);
+  const tier = G.level.tier, z = tier.zoom || 1;
+  if (plate) {
+    // same view transform as the prop slots: mirror and/or zoom the plate
+    const s = Math.max(w / plate.width, h / plate.height) * z;
+    const dw = plate.width * s, dh = plate.height * s;
+    ctx.save();
+    ctx.translate(x + w / 2, y + h / 2);
+    if (tier.flip) ctx.scale(-1, 1);
+    ctx.drawImage(plate, -dw / 2, -0.55 * dh, dw, dh);
+    ctx.restore();
+  }
   for (const d of G.diffs) drawProp(ctx, side === 'A' ? d.a : d.b, x, y, w, h, t, G.reduced);
   for (const s of G.fillers) drawProp(ctx, s, x, y, w, h, t, G.reduced);
   // glass sheen + grain unify plate and props under one light

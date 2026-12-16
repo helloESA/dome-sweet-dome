@@ -30,9 +30,18 @@ function rng(seed) {
 }
 const shuffled = (arr, rand) => arr.map((v) => [rand(), v]).sort((a, b) => a[0] - b[0]).map(([, v]) => v);
 
+// tier view: Bloom mirrors the dome (astronaut right), Eclipse mirrors + zooms
+function viewSlot(slot, tier) {
+  const z = tier.zoom || 1;
+  let x = 0.5 + (slot.x - 0.5) * z;
+  const y = 0.5 + (slot.y - 0.55) * z;
+  if (tier.flip) x = 1 - x;
+  return { ...slot, x, y, w: slot.w * z };
+}
+
 function buildDiffs(level, seed) {
   const rand = rng(seed);
-  const slots = shuffled(SLOTS, rand);
+  const slots = shuffled(SLOTS.map((s) => viewSlot(s, level.tier)), rand);
   const types = shuffled(MUTATIONS, rand);
   const diffs = [], used = new Set();
   slots.slice(0, level.tier.diffs).forEach((slot, i) => {
