@@ -179,13 +179,16 @@ function drawPanel(ctx, G, side, t) {
 function drawOxygenTank(ctx, G, t) {
   const frac = Math.max(0, Math.min(1, G.timeLeft / G.level.tier.seconds));
   const low = frac < 0.25, mid = frac < 0.5;
+  // heartbeat: a thump on every whole second, stronger as oxygen runs out
+  const beat = G.reduced ? 0 : Math.exp(-(G.timeLeft % 1) * (low ? 5 : 7));
+  const urgency = low ? 1 : mid ? 0.55 : 0.3;
   const liquid = low ? CORAL : mid ? '#ffb84d' : MINT;
   const x = 640, y = 12, w = 268, h = 56, r = h / 2;
   // valve wheel on the left neck
   ctx.strokeStyle = '#ffb84d'; ctx.lineWidth = 5;
   ctx.beginPath(); ctx.arc(x - 14, y + r, 13, 0, 7); ctx.stroke();
   for (let i = 0; i < 3; i++) {
-    const a = i * Math.PI / 3 + (G.reduced ? 0 : t / 900);
+    const a = i * Math.PI / 3 + (G.reduced ? 0 : t / (low ? 260 : 900));
     ctx.beginPath();
     ctx.moveTo(x - 14 - Math.cos(a) * 13, y + r - Math.sin(a) * 13);
     ctx.lineTo(x - 14 + Math.cos(a) * 13, y + r + Math.sin(a) * 13);
@@ -208,7 +211,7 @@ function drawOxygenTank(ctx, G, t) {
     ctx.fillStyle = 'rgba(255,255,255,0.55)';
     for (let i = 0; i < 14; i++) {
       const bx = x + 12 + ((i * 53) % Math.max(20, fillW - 16));
-      const rise = G.reduced ? (i * 17) % 34 : ((t / 14 + i * 23) % 38);
+      const rise = G.reduced ? (i * 17) % 34 : ((t / (low ? 6 : 14) + i * 23) % 38);
       const by = y + h - 10 - rise;
       ctx.beginPath(); ctx.arc(bx, by, 2 + (i % 3), 0, 7); ctx.fill();
     }
@@ -231,10 +234,19 @@ function drawOxygenTank(ctx, G, t) {
     const tx = x + 3 + (w - 6) * (i * 15 / G.level.tier.seconds);
     ctx.beginPath(); ctx.moveTo(tx, y + h - 14); ctx.lineTo(tx, y + h - 5); ctx.stroke();
   }
+  if (beat > 0.03) { // expanding heartbeat ring around the tank
+    rr(ctx, x - 4 - beat * 7, y - 4 - beat * 7, w + 8 + beat * 14, h + 8 + beat * 14, r + 8);
+    ctx.lineWidth = 3; ctx.strokeStyle = `rgba(255,107,87,${beat * 0.55 * urgency})`; ctx.stroke();
+  }
   rr(ctx, x, y, w, h, r); ctx.lineWidth = 5; ctx.strokeStyle = INK; ctx.stroke();
   text(ctx, 'O₂', x + 30, y + r + 1, '600 24px Fredoka, Nunito, sans-serif', INK);
-  text(ctx, `${Math.ceil(G.timeLeft)}s`, x + w - 42, y + r + 1,
-    '600 26px Fredoka, Nunito, sans-serif', frac > 0.82 ? INK : CREAM);
+  ctx.save();
+  ctx.translate(x + w - 42, y + r + 1);
+  const thump = 1 + beat * 0.28 * urgency;
+  ctx.scale(thump, thump);
+  text(ctx, `${Math.ceil(G.timeLeft)}s`, 0, 0,
+    '600 26px Fredoka, Nunito, sans-serif', low ? CORAL : frac > 0.82 ? INK : CREAM);
+  ctx.restore();
 }
 
 export function drawPlay(ctx, G, t) {
@@ -281,6 +293,13 @@ export function drawPlay(ctx, G, t) {
     ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 7); ctx.fill();
   }
   ctx.globalAlpha = 1;
+  if (!G.reduced && G.timeLeft / G.level.tier.seconds < 0.25 && G.screen === 'play') {
+    const beat = Math.exp(-(G.timeLeft % 1) * 5);
+    const vg = ctx.createRadialGradient(W / 2, 360, 320, W / 2, 360, 760);
+    vg.addColorStop(0, 'rgba(255,80,60,0)');
+    vg.addColorStop(1, `rgba(255,80,60,${0.10 + beat * 0.22})`);
+    ctx.fillStyle = vg; ctx.fillRect(0, 0, W, 720);
+  }
   if (G.toast) pill(ctx, W / 2 - 190, 660, 380, 46, 'rgba(20,24,48,0.92)', G.toast, CREAM, 20);
   if (G.paused) overlay(ctx, 'PAUSED', 'Press P or click to keep hunting', ['▶ RESUME', 'MENU']);
 }
