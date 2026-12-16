@@ -173,20 +173,77 @@ function drawPanel(ctx, G, side, t) {
   pill(ctx, x + 14, y + 12, 118, 38, 'rgba(20,24,48,0.88)', side === 'A' ? 'DOME A' : 'DOME B', CREAM, 19);
 }
 
+
+// oxygen tank = the timer: glass capsule, bubbling liquid, valve wheel,
+// tick marks every 15s, a sprout riding the surface, colour warns as it drains
+function drawOxygenTank(ctx, G, t) {
+  const frac = Math.max(0, Math.min(1, G.timeLeft / G.level.tier.seconds));
+  const low = frac < 0.25, mid = frac < 0.5;
+  const liquid = low ? CORAL : mid ? '#ffb84d' : MINT;
+  const x = 640, y = 12, w = 268, h = 56, r = h / 2;
+  // valve wheel on the left neck
+  ctx.strokeStyle = '#ffb84d'; ctx.lineWidth = 5;
+  ctx.beginPath(); ctx.arc(x - 14, y + r, 13, 0, 7); ctx.stroke();
+  for (let i = 0; i < 3; i++) {
+    const a = i * Math.PI / 3 + (G.reduced ? 0 : t / 900);
+    ctx.beginPath();
+    ctx.moveTo(x - 14 - Math.cos(a) * 13, y + r - Math.sin(a) * 13);
+    ctx.lineTo(x - 14 + Math.cos(a) * 13, y + r + Math.sin(a) * 13);
+    ctx.stroke();
+  }
+  ctx.fillStyle = '#ffb84d'; ctx.fillRect(x - 4, y + r - 6, 10, 12);
+  // glass capsule
+  rr(ctx, x, y, w, h, r); ctx.fillStyle = 'rgba(20,24,48,0.95)'; ctx.fill();
+  ctx.save(); rr(ctx, x + 3, y + 3, w - 6, h - 6, r - 3); ctx.clip();
+  const fillW = (w - 6) * frac;
+  if (fillW > 4) {
+    const grad = ctx.createLinearGradient(x, y, x, y + h);
+    grad.addColorStop(0, liquid); grad.addColorStop(1, low ? '#c94a3a' : mid ? '#e08a2e' : GREEN);
+    ctx.fillStyle = grad;
+    const pulse = low && !G.reduced ? 0.75 + 0.25 * Math.sin(t / 160) : 1;
+    ctx.globalAlpha = pulse;
+    ctx.fillRect(x + 3, y + 3, fillW, h - 6);
+    ctx.globalAlpha = 1;
+    // bubbles rising through the liquid
+    ctx.fillStyle = 'rgba(255,255,255,0.55)';
+    for (let i = 0; i < 14; i++) {
+      const bx = x + 12 + ((i * 53) % Math.max(20, fillW - 16));
+      const rise = G.reduced ? (i * 17) % 34 : ((t / 14 + i * 23) % 38);
+      const by = y + h - 10 - rise;
+      ctx.beginPath(); ctx.arc(bx, by, 2 + (i % 3), 0, 7); ctx.fill();
+    }
+    // sprout riding the surface edge
+    const sx = x + 3 + fillW, sy = y + 12;
+    ctx.strokeStyle = GREEN; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(sx, sy + 12); ctx.quadraticCurveTo(sx + 2, sy + 4, sx, sy); ctx.stroke();
+    ctx.fillStyle = MINT;
+    ctx.beginPath(); ctx.ellipse(sx - 6, sy - 2, 7, 4, -0.6, 0, 7); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(sx + 6, sy - 2, 7, 4, 0.6, 0, 7); ctx.fill();
+  }
+  // glass shine
+  ctx.fillStyle = 'rgba(255,255,255,0.16)';
+  rr(ctx, x + 14, y + 8, w - 60, 10, 5); ctx.fill();
+  ctx.restore();
+  // tick marks every 15 seconds
+  ctx.strokeStyle = 'rgba(255,243,214,0.75)'; ctx.lineWidth = 3;
+  const ticks = Math.floor(G.level.tier.seconds / 15);
+  for (let i = 1; i < ticks; i++) {
+    const tx = x + 3 + (w - 6) * (i * 15 / G.level.tier.seconds);
+    ctx.beginPath(); ctx.moveTo(tx, y + h - 14); ctx.lineTo(tx, y + h - 5); ctx.stroke();
+  }
+  rr(ctx, x, y, w, h, r); ctx.lineWidth = 5; ctx.strokeStyle = INK; ctx.stroke();
+  text(ctx, 'O₂', x + 30, y + r + 1, '600 24px Fredoka, Nunito, sans-serif', INK);
+  text(ctx, `${Math.ceil(G.timeLeft)}s`, x + w - 42, y + r + 1,
+    '600 26px Fredoka, Nunito, sans-serif', frac > 0.82 ? INK : CREAM);
+}
+
 export function drawPlay(ctx, G, t) {
   backdrop(ctx, t, G.reduced);
   const left = G.diffs.filter((d) => !d.found).length;
   wordmarkBadge(ctx, 18, 2, 172);
   pill(ctx, 262, 16, 196, 48, GREEN, `FOUND ${G.found}/${G.diffs.length}`, '#fff', 22);
   pill(ctx, 468, 16, 140, 48, CORAL, `${left} LEFT`, '#fff', 22);
-  // oxygen gauge = the timer, visible in frame
-  const frac = Math.max(0, G.timeLeft / G.level.tier.seconds);
-  text(ctx, `O₂ ${Math.ceil(G.timeLeft)}s`, 742, 28, '800 17px Nunito, sans-serif', frac < 0.25 ? CORAL : '#aeb6e8');
-  rr(ctx, 678, 42, 220, 20, 10); ctx.fillStyle = INK; ctx.fill();
-  if (frac > 0) {
-    rr(ctx, 681, 45, 214 * frac, 14, 7);
-    ctx.fillStyle = frac < 0.25 ? CORAL : MINT; ctx.fill();
-  }
+  drawOxygenTank(ctx, G, t);
   pill(ctx, 922, 16, 210, 48, CREAM, `☀ MIRROR ×${G.hints}`, INK, 21);
   pill(ctx, 1146, 16, 108, 48, 'rgba(35,41,70,0.95)', `★ ${G.score}`, CREAM, 21);
   text(ctx, `${G.level.title} · click a difference in either dome · H hint · P pause`,
