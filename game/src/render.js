@@ -467,7 +467,8 @@ function drawFinds(ctx, G) {
     const sprite = img(`prop:${id}`);
     if (sprite) {
       if (!got) ctx.filter = 'brightness(0) opacity(0.35)';
-      const sw = 70, sh = sw * sprite.height / sprite.width;
+      const k = Math.min(88 / sprite.width, 72 / sprite.height);
+      const sw = sprite.width * k, sh = sprite.height * k;
       ctx.drawImage(sprite, x + (w - sw) / 2, y + 12 + (72 - sh) / 2, sw, sh);
       ctx.filter = 'none';
     }
@@ -500,8 +501,9 @@ function drawFindZoom(ctx, G) {
   ctx.fillStyle = 'rgba(255,243,214,0.97)'; ctx.fill();
   const sprite = img(`prop:${id}`);
   if (sprite) {
-    const sh = 272, sw = sh * sprite.width / sprite.height;
-    ctx.drawImage(sprite, W / 2 - sw / 2, y + 50, sw, sh);
+    const k = Math.min(480 / sprite.width, 272 / sprite.height);
+    const sw = sprite.width * k, sh = sprite.height * k;
+    ctx.drawImage(sprite, W / 2 - sw / 2, y + 36 + (300 - sh) / 2, sw, sh);
   }
   text(ctx, PROP_NAME[id], W / 2, y + 382, '600 38px Fredoka, Nunito, sans-serif', CREAM);
   const words = PROP_LORE[id].split(' '); let line = '', ly = y + 424;
