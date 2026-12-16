@@ -2,7 +2,7 @@
 // Generated plates/sprites are composited here with contact shadows, glass
 // tint and grain so every prop sits in the scene's light, never pasted on.
 
-import { LEVELS, BIOMES, MUTATION_LABEL } from './data.js';
+import { LEVELS, BIOMES, MUTATION_LABEL, PROP_NAME, PROP_LORE } from './data.js';
 import { img } from './assets.js';
 
 export const W = 1280, H = 720;
@@ -375,25 +375,66 @@ export function drawGallery(ctx, G, t) {
   text(ctx, 'DOME GALLERY', W / 2 + 60, 50, '600 44px Fredoka, Nunito, sans-serif', CREAM);
   text(ctx, 'Every biome the gardener keeps, and what it remembers.',
     W / 2 + 60, 88, '800 19px Nunito, sans-serif', '#aeb6e8');
+  const tab = G.galleryTab || 'domes';
+  pill(ctx, 430, 104, 200, 44, tab === 'domes' ? GREEN : 'rgba(35,41,70,0.95)', 'DOMES', tab === 'domes' ? INK : '#aeb6e8', 19);
+  pill(ctx, 650, 104, 200, 44, tab === 'finds' ? GREEN : 'rgba(35,41,70,0.95)',
+    `FINDS ${G.collection ? G.collection.length : 0}/27`, tab === 'finds' ? INK : '#aeb6e8', 19);
+  if (tab === 'finds') { drawFinds(ctx, G); return; }
   BIOMES.forEach((biome, bi) => {
     const col = bi % 4, row = Math.floor(bi / 4);
-    const x = 46 + col * 298, y = 116 + row * 252, w = 282, h = 236;
+    const x = 46 + col * 298, y = 162 + row * 226, w = 282, h = 212;
     const stars = [0, 1, 2].reduce((a, ti) => a + (G.stars[bi * 3 + ti] || 0), 0);
     ctx.save(); rr(ctx, x, y, w, h, 18); ctx.clip();
-    cover(ctx, img(`plate:${biome.id}`), x, y, w, 128);
-    ctx.fillStyle = 'rgba(20,24,48,0.94)'; ctx.fillRect(x, y + 128, w, h - 128);
+    cover(ctx, img(`plate:${biome.id}`), x, y, w, 104);
+    ctx.fillStyle = 'rgba(20,24,48,0.94)'; ctx.fillRect(x, y + 104, w, h - 104);
     ctx.restore();
     rr(ctx, x, y, w, h, 18); ctx.lineWidth = 3; ctx.strokeStyle = INK; ctx.stroke();
-    text(ctx, biome.name, x + w / 2, y + 152, '600 19px Fredoka, Nunito, sans-serif', CREAM);
-    text(ctx, biome.season, x + w / 2, y + 174, '800 13px Nunito, sans-serif', biome.accent);
+    text(ctx, biome.name, x + w / 2, y + 128, '600 19px Fredoka, Nunito, sans-serif', CREAM);
+    text(ctx, biome.season, x + w / 2, y + 150, '800 13px Nunito, sans-serif', biome.accent);
     // lore wrapped to two lines
-    const words = biome.lore.split(' '); let line = '', ly = y + 196;
+    const words = biome.lore.split(' '); let line = '', ly = y + 172;
     for (const word of words) {
       if ((line + ' ' + word).trim().length > 38) { text(ctx, line.trim(), x + w / 2, ly, '800 13px Nunito, sans-serif', '#aeb6e8'); ly += 17; line = word; }
       else line += ' ' + word;
     }
     if (line.trim()) text(ctx, line.trim(), x + w / 2, ly, '800 13px Nunito, sans-serif', '#aeb6e8');
     text(ctx, `★ ${stars}/9`, x + w - 34, y + 24, '600 17px Fredoka, Nunito, sans-serif', '#ffe9a8');
+  });
+  pill(ctx, W / 2 - 110, 636, 220, 52, CREAM, '← BACK', INK, 20);
+}
+
+function drawFinds(ctx, G) {
+  const ids = Object.keys(PROP_NAME);
+  ids.forEach((id, i) => {
+    const col = i % 9, row = Math.floor(i / 9);
+    const x = 46 + col * 132, y = 162 + row * 152, w = 120, h = 140;
+    const got = G.collection && G.collection.includes(id);
+    ctx.save(); rr(ctx, x, y, w, h, 16); ctx.clip();
+    ctx.fillStyle = 'rgba(20,24,48,0.94)';
+    ctx.fillRect(x, y, w, h);
+    if (got) { ctx.fillStyle = 'rgba(255,243,214,0.96)'; rr(ctx, x + 8, y + 8, w - 16, 80, 12); ctx.fill(); }
+    const sprite = img(`prop:${id}`);
+    if (sprite) {
+      if (!got) ctx.filter = 'brightness(0) opacity(0.35)';
+      const sw = 70, sh = sw * sprite.height / sprite.width;
+      ctx.drawImage(sprite, x + (w - sw) / 2, y + 12 + (72 - sh) / 2, sw, sh);
+      ctx.filter = 'none';
+    }
+    ctx.restore();
+    rr(ctx, x, y, w, h, 16); ctx.lineWidth = 3; ctx.strokeStyle = INK; ctx.stroke();
+    text(ctx, got ? PROP_NAME[id] : '???', x + w / 2, y + 104, '600 14px Fredoka, Nunito, sans-serif', got ? CREAM : '#8a90b8');
+    if (got) {
+      const words = PROP_LORE[id].split(' '); let line = '', ly = y + 118, lines = 0;
+      for (const word of words) {
+        if ((line + ' ' + word).trim().length > 21 && lines < 2) {
+          text(ctx, line.trim(), x + w / 2, ly, '800 10px Nunito, sans-serif', '#aeb6e8');
+          ly += 12; lines++; line = word;
+        } else line += ' ' + word;
+      }
+      text(ctx, line.trim().slice(0, 23), x + w / 2, ly, '800 10px Nunito, sans-serif', '#aeb6e8');
+    } else {
+      text(ctx, 'not found yet', x + w / 2, y + 124, '800 11px Nunito, sans-serif', '#8a90b8');
+    }
   });
   pill(ctx, W / 2 - 110, 636, 220, 52, CREAM, '← BACK', INK, 20);
 }

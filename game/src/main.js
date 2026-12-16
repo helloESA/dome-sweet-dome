@@ -19,7 +19,7 @@ const G = {
   stars: JSON.parse(localStorage.getItem('dsd-stars') || '{}'),
   level: LEVELS[0], diffs: [], fillers: [], found: 0, score: 0, misses: 0,
   timeLeft: 0, hints: 3, bloom: 0, streak: 0, paused: false,
-  particles: [], toast: null, toastUntil: 0, hintFx: null, cursor: null, findLog: [], popup: null,
+  particles: [], toast: null, toastUntil: 0, hintFx: null, cursor: null, findLog: [], popup: null, galleryTab: 'domes', collection: JSON.parse(localStorage.getItem('dsd-collection') || '[]'),
   winStars: 0, mode: 'campaign', endlessRound: 0, loadFrac: 0,
 };
 
@@ -112,7 +112,12 @@ function guess(mx, my, now) {
     G.score += pts;
     G.bloom = Math.min(6, G.bloom + 1);
     burst(mx, my, '#7fe3b1'); sfx('find');
-    const propName = PROP_NAME[(hit.b.prop || hit.a.prop)] || 'Prop';
+    const propId = hit.b.prop || hit.a.prop;
+    const propName = PROP_NAME[propId] || 'Prop';
+    if (propId && !G.collection.includes(propId)) {
+      G.collection.push(propId);
+      localStorage.setItem('dsd-collection', JSON.stringify(G.collection));
+    }
     const entry = `${propName} ${FIND_VERB[hit.type]}`;
     G.findLog.push(entry);
     G.popup = { text: `${entry} · +${pts}`, x: mx, y: my, until: now + 2100 };
@@ -200,7 +205,9 @@ canvas.addEventListener('pointerdown', (e) => {
     return;
   }
   if (G.screen === 'gallery') {
-    if (inRect(p, W / 2 - 110, 636, 220, 52)) G.screen = 'menu';
+    if (inRect(p, 430, 104, 200, 44)) G.galleryTab = 'domes';
+    else if (inRect(p, 650, 104, 200, 44)) G.galleryTab = 'finds';
+    else if (inRect(p, W / 2 - 110, 636, 220, 52)) G.screen = 'menu';
     return;
   }
   if (G.screen === 'win' || G.screen === 'lose') {
@@ -319,7 +326,7 @@ loadAssets((f) => { G.loadFrac = f; }).then(() => {
     G.found = G.diffs.length; G.score = 1240; G.timeLeft = 38; G.bloom = 3;
     G.screen = 'win'; G.winStars = 3;
   } else if (shot === 'hard') { startLevel(LEVELS[23]); }
-  else if (shot === 'gallery') { G.screen = 'gallery'; G.stars = { 0: 3, 1: 2, 2: 2, 3: 3, 4: 1, 18: 2 }; }
+  else if (shot === 'gallery' || shot === 'gallery-finds') { G.screen = 'gallery'; G.galleryTab = shot === 'gallery-finds' ? 'finds' : 'domes'; G.stars = { 0: 3, 1: 2, 2: 2, 3: 3, 4: 1, 18: 2 }; G.collection = ['fruit-coral','flower-pink','mushroom-red','can-coral','flag-coral','crate-star','pumpkin','lantern-warm','signpost','beehive','sunflower','cat-plush']; }
   else if (shot === 'menu-s4') { G.screen = 'menu'; G.menuSeason = 3; G.unlocked = 20; G.stars = { 18: 3, 19: 2 }; }
   else G.screen = 'title';
 });
