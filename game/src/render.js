@@ -41,6 +41,16 @@ function backdrop(ctx, t, reduced) {
   ctx.globalAlpha = 1;
 }
 
+export function emblemBadge(ctx, cx, cy, r) {
+  const e = img('emblem');
+  ctx.save();
+  ctx.beginPath(); ctx.arc(cx, cy, r, 0, 7); ctx.clip();
+  if (e) ctx.drawImage(e, cx - r, cy - r * 1.18, r * 2, r * 2.62);
+  ctx.restore();
+  ctx.beginPath(); ctx.arc(cx, cy, r, 0, 7);
+  ctx.lineWidth = 4; ctx.strokeStyle = INK; ctx.stroke();
+}
+
 // ---- title ---------------------------------------------------------------
 export function drawTitle(ctx, G, t) {
   backdrop(ctx, t, G.reduced);
@@ -64,6 +74,7 @@ export function drawTitle(ctx, G, t) {
 // ---- menu ----------------------------------------------------------------
 export function drawMenu(ctx, G, t) {
   backdrop(ctx, t, G.reduced);
+  emblemBadge(ctx, 300, 54, 40); emblemBadge(ctx, 980, 54, 40);
   text(ctx, 'CHOOSE YOUR DOME', W / 2, 52, '600 44px Fredoka, Nunito, sans-serif', CREAM);
   text(ctx, 'Six biomes, three tiers each. Find every difference before the oxygen runs out.',
     W / 2, 92, '800 19px Nunito, sans-serif', '#aeb6e8');
@@ -155,9 +166,11 @@ function drawPanel(ctx, G, side, t) {
 export function drawPlay(ctx, G, t) {
   backdrop(ctx, t, G.reduced);
   const left = G.diffs.filter((d) => !d.found).length;
-  text(ctx, 'DOME SWEET DOME', 26, 40, '600 27px Fredoka, Nunito, sans-serif', CREAM, 'left');
-  pill(ctx, 330, 16, 190, 48, GREEN, `FOUND ${G.found}/${G.diffs.length}`, '#fff', 22);
-  pill(ctx, 524, 16, 140, 48, CORAL, `${left} LEFT`, '#fff', 22);
+  emblemBadge(ctx, 54, 42, 40);
+  text(ctx, 'DOME SWEET', 104, 28, '600 23px Fredoka, Nunito, sans-serif', CREAM, 'left');
+  text(ctx, 'DOME', 104, 54, '600 23px Fredoka, Nunito, sans-serif', MINT, 'left');
+  pill(ctx, 262, 16, 196, 48, GREEN, `FOUND ${G.found}/${G.diffs.length}`, '#fff', 22);
+  pill(ctx, 468, 16, 140, 48, CORAL, `${left} LEFT`, '#fff', 22);
   // oxygen gauge = the timer, visible in frame
   const frac = Math.max(0, G.timeLeft / G.level.tier.seconds);
   text(ctx, `O₂ ${Math.ceil(G.timeLeft)}s`, 742, 28, '800 17px Nunito, sans-serif', frac < 0.25 ? CORAL : '#aeb6e8');

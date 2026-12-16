@@ -18,6 +18,7 @@ function load(src) {
 export async function loadAssets(onProgress) {
   const jobs = [
     ['logo', 'assets/logo.webp'],
+    ['emblem', 'assets/emblem.webp'],
     ...BIOMES.map((b) => [`plate:${b.id}`, b.plate]),
     ...ALL_PROPS.map((p) => [`prop:${p}`, `assets/props/${p}.webp`]),
   ];
