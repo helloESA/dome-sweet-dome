@@ -1,0 +1,234 @@
+// Dome Sweet Dome — canvas rendering: title, dome menu, twin panels, HUD.
+// Generated plates/sprites are composited here with contact shadows, glass
+// tint and grain so every prop sits in the scene's light, never pasted on.
+
+import { LEVELS, BIOMES, MUTATION_LABEL } from './data.js';
+import { img } from './assets.js';
+
+export const W = 1280, H = 720;
+export const PANEL = { y: 108, h: 400, w: 596, ax: 26, bx: 658 };
+const INK = '#141830', CREAM = '#fff3d6', MINT = '#7fe3b1', GREEN = '#2fae72', CORAL = '#ff6b57';
+
+export function rr(ctx, x, y, w, h, r) {
+  ctx.beginPath(); ctx.roundRect(x, y, w, h, r);
+}
+function text(ctx, s, x, y, font, color, align = 'center') {
+  ctx.font = font; ctx.fillStyle = color; ctx.textAlign = align; ctx.textBaseline = 'middle';
+  ctx.fillText(s, x, y);
+}
+function pill(ctx, x, y, w, h, fill, label, color = '#fff', size = 24) {
+  rr(ctx, x, y, w, h, h / 2);
+  ctx.fillStyle = fill; ctx.fill();
+  ctx.lineWidth = 4; ctx.strokeStyle = INK; ctx.stroke();
+  text(ctx, label, x + w / 2, y + h / 2 + 1, `600 ${size}px Fredoka, Nunito, sans-serif`, color);
+}
+function cover(ctx, image, x, y, w, h) {
+  if (!image) { ctx.fillStyle = '#232946'; ctx.fillRect(x, y, w, h); return; }
+  const s = Math.max(w / image.width, h / image.height);
+  const dw = image.width * s, dh = image.height * s;
+  ctx.drawImage(image, x + (w - dw) / 2, y + (h - dh) / 2, dw, dh);
+}
+function backdrop(ctx, t, reduced) {
+  const g = ctx.createLinearGradient(0, 0, 0, H);
+  g.addColorStop(0, '#1b1f3b'); g.addColorStop(1, '#2c3260');
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  for (let i = 0; i < 90; i++) {
+    const x = (i * 173) % W, y = (i * 97) % H;
+    ctx.globalAlpha = reduced ? 0.5 : 0.3 + 0.35 * (0.5 + 0.5 * Math.sin(t / 700 + i));
+    ctx.fillStyle = CREAM;
+    ctx.beginPath(); ctx.arc(x, y, 1 + (i % 3) * 0.7, 0, 7); ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+}
+
+// ---- title ---------------------------------------------------------------
+export function drawTitle(ctx, G, t) {
+  backdrop(ctx, t, G.reduced);
+  const logo = img('logo');
+  if (logo) {
+    // fade the artwork's edges into the backdrop so no rectangle shows
+    ctx.save();
+    const lw = 1080, lh = lw * logo.height / logo.width;
+    ctx.drawImage(logo, (W - lw) / 2, 26, lw, lh);
+    const fade = ctx.createRadialGradient(W / 2, 290, 330, W / 2, 290, 640);
+    fade.addColorStop(0, 'rgba(27,31,59,0)'); fade.addColorStop(1, 'rgba(27,31,59,0.92)');
+    ctx.fillStyle = fade; ctx.fillRect(0, 0, W, 580);
+    ctx.restore();
+  }
+  pill(ctx, 355, 578, 270, 60, GREEN, '▶  ENTER THE DOMES', '#fff', 25);
+  pill(ctx, 655, 578, 270, 60, CREAM, 'DAILY · ENDLESS', INK, 25);
+  text(ctx, '18 domes · 144 differences · 8 mutation types · bloom vine +15s · solar-mirror hints',
+    W / 2, 676, '800 20px Nunito, sans-serif', '#aeb6e8');
+}
+
+// ---- menu ----------------------------------------------------------------
+export function drawMenu(ctx, G, t) {
+  backdrop(ctx, t, G.reduced);
+  text(ctx, 'CHOOSE YOUR DOME', W / 2, 52, '600 44px Fredoka, Nunito, sans-serif', CREAM);
+  text(ctx, 'Six biomes, three tiers each. Find every difference before the oxygen runs out.',
+    W / 2, 92, '800 19px Nunito, sans-serif', '#aeb6e8');
+  LEVELS.forEach((lv, i) => {
+    const col = i % 6, row = Math.floor(i / 6);
+    const x = 46 + col * 202, y = 128 + row * 172, w = 186, h = 156;
+    const locked = i > G.unlocked;
+    ctx.save(); rr(ctx, x, y, w, h, 18); ctx.clip();
+    cover(ctx, img(`plate:${lv.biome.id}`), x, y, w, h - 44);
+    ctx.fillStyle = 'rgba(20,24,48,0.92)'; ctx.fillRect(x, y + h - 44, w, 44);
+    if (locked) { ctx.fillStyle = 'rgba(20,24,48,0.55)'; ctx.fillRect(x, y, w, h); }
+    ctx.restore();
+    rr(ctx, x, y, w, h, 18);
+    ctx.lineWidth = i === G.menuFocus ? 6 : 3;
+    ctx.strokeStyle = i === G.menuFocus ? CORAL : INK; ctx.stroke();
+    text(ctx, lv.biome.name, x + w / 2, y + h - 30, '600 16px Fredoka, Nunito, sans-serif', CREAM);
+    const stars = G.stars[i] || 0;
+    text(ctx, locked ? '🔒 locked' : `${lv.tier.name} · ${lv.tier.diffs} diffs  ${'★'.repeat(stars)}${'☆'.repeat(3 - stars)}`,
+      x + w / 2, y + h - 12, '800 13px Nunito, sans-serif', locked ? '#8a90b8' : MINT);
+  });
+  pill(ctx, 400, 652, 220, 48, CREAM, '☀ DAILY DOME', INK, 20);
+  pill(ctx, 660, 652, 220, 48, GREEN, '∞ ENDLESS', '#fff', 20);
+}
+
+// ---- play ----------------------------------------------------------------
+function drawProp(ctx, entry, px, py, pw, ph, t, reduced) {
+  if (!entry || !entry.prop) return;
+  const sprite = img(`prop:${entry.prop}`);
+  const w = entry.slot.w * pw * (entry.scale || 1);
+  const h = sprite ? w * sprite.height / sprite.width : w;
+  const cx = px + (entry.slot.x + (entry.dx || 0)) * pw;
+  const baseY = py + entry.slot.y * ph;
+  // contact shadow grounds the prop in the scene
+  ctx.save();
+  ctx.fillStyle = 'rgba(40,30,18,0.38)';
+  ctx.beginPath(); ctx.ellipse(cx, baseY + 4, w * 0.42, Math.max(6, w * 0.09), 0, 0, 7); ctx.fill();
+  if (entry.lit) {
+    const glow = ctx.createRadialGradient(cx, baseY - h / 2, 4, cx, baseY - h / 2, w * 1.15);
+    glow.addColorStop(0, 'rgba(255,214,120,0.75)'); glow.addColorStop(1, 'rgba(255,214,120,0)');
+    ctx.fillStyle = glow; ctx.beginPath(); ctx.arc(cx, baseY - h / 2, w * 1.15, 0, 7); ctx.fill();
+  }
+  ctx.translate(cx, baseY);
+  if (entry.mirror) ctx.scale(-1, 1);
+  if (entry.hue) ctx.filter = `hue-rotate(${entry.hue}deg) saturate(1.15)`;
+  if (sprite) ctx.drawImage(sprite, -w / 2, -h, w, h);
+  else { ctx.fillStyle = CORAL; ctx.beginPath(); ctx.arc(0, -h / 2, w / 3, 0, 7); ctx.fill(); }
+  ctx.restore();
+}
+
+function drawPanel(ctx, G, side, t) {
+  const x = side === 'A' ? PANEL.ax : PANEL.bx, y = PANEL.y, w = PANEL.w, h = PANEL.h;
+  ctx.save(); rr(ctx, x, y, w, h, 22); ctx.clip();
+  cover(ctx, img(`plate:${G.level.biome.id}`), x, y, w, h);
+  for (const d of G.diffs) drawProp(ctx, side === 'A' ? d.a : d.b, x, y, w, h, t, G.reduced);
+  for (const s of G.fillers) drawProp(ctx, s, x, y, w, h, t, G.reduced);
+  // glass sheen + grain unify plate and props under one light
+  const sheen = ctx.createLinearGradient(x, y, x + w, y + h);
+  sheen.addColorStop(0, 'rgba(200,235,255,0.14)'); sheen.addColorStop(0.45, 'rgba(200,235,255,0)');
+  sheen.addColorStop(1, 'rgba(20,24,48,0.16)');
+  ctx.fillStyle = sheen; ctx.fillRect(x, y, w, h);
+  if (G.hintFx && G.hintFx.side === side) {
+    const q = G.hintFx;
+    ctx.fillStyle = `rgba(255,233,168,${0.28 + 0.14 * Math.sin(t / 140)})`;
+    ctx.fillRect(x + q.qx * w / 2, y + q.qy * h / 2, w / 2, h / 2);
+  }
+  // found markers on both panels
+  for (const d of G.diffs) {
+    if (!d.found) continue;
+    const entry = (side === 'A' ? d.a : d.b).prop ? (side === 'A' ? d.a : d.b) : (side === 'A' ? d.b : d.a);
+    const spr = img(`prop:${entry.prop}`);
+    const pw2 = d.slot.w * w * (entry.scale || 1);
+    const ph2 = spr ? pw2 * spr.height / spr.width : pw2;
+    const cx = x + (d.slot.x + (entry.dx || 0)) * w, cy = y + d.slot.y * h - ph2 / 2;
+    ctx.strokeStyle = CORAL; ctx.lineWidth = 6;
+    ctx.beginPath(); ctx.arc(cx, cy, Math.max(30, pw2 * 0.52), 0, 7); ctx.stroke();
+    ctx.strokeStyle = CREAM; ctx.lineWidth = 2; ctx.setLineDash([6, 8]);
+    ctx.beginPath(); ctx.arc(cx, cy, Math.max(30, pw2 * 0.52), 0, 7); ctx.stroke(); ctx.setLineDash([]);
+    text(ctx, '✓', cx + Math.max(30, pw2 * 0.52) * 0.8, cy - Math.max(30, pw2 * 0.52) * 0.8, '800 22px Nunito, sans-serif', MINT);
+  }
+  if (G.cursor && G.cursor.side === side) {
+    ctx.strokeStyle = CREAM; ctx.lineWidth = 3; ctx.setLineDash([8, 6]);
+    ctx.beginPath(); ctx.arc(x + G.cursor.x * w, y + G.cursor.y * h, 26, 0, 7); ctx.stroke(); ctx.setLineDash([]);
+  }
+  ctx.restore();
+  rr(ctx, x, y, w, h, 22); ctx.lineWidth = 5; ctx.strokeStyle = INK; ctx.stroke();
+  pill(ctx, x + 14, y + 12, 118, 38, 'rgba(20,24,48,0.88)', side === 'A' ? 'DOME A' : 'DOME B', CREAM, 19);
+}
+
+export function drawPlay(ctx, G, t) {
+  backdrop(ctx, t, G.reduced);
+  const left = G.diffs.filter((d) => !d.found).length;
+  text(ctx, 'DOME SWEET DOME', 26, 40, '600 27px Fredoka, Nunito, sans-serif', CREAM, 'left');
+  pill(ctx, 330, 16, 190, 48, GREEN, `FOUND ${G.found}/${G.diffs.length}`, '#fff', 22);
+  pill(ctx, 524, 16, 140, 48, CORAL, `${left} LEFT`, '#fff', 22);
+  // oxygen gauge = the timer, visible in frame
+  const frac = Math.max(0, G.timeLeft / G.level.tier.seconds);
+  text(ctx, `O₂ ${Math.ceil(G.timeLeft)}s`, 742, 28, '800 17px Nunito, sans-serif', frac < 0.25 ? CORAL : '#aeb6e8');
+  rr(ctx, 678, 42, 220, 20, 10); ctx.fillStyle = INK; ctx.fill();
+  if (frac > 0) {
+    rr(ctx, 681, 45, 214 * frac, 14, 7);
+    ctx.fillStyle = frac < 0.25 ? CORAL : MINT; ctx.fill();
+  }
+  pill(ctx, 922, 16, 210, 48, CREAM, `☀ MIRROR ×${G.hints}`, INK, 21);
+  pill(ctx, 1146, 16, 108, 48, 'rgba(35,41,70,0.95)', `★ ${G.score}`, CREAM, 21);
+  text(ctx, `${G.level.title} · click a difference in either dome · H hint · P pause`,
+    W / 2, 92, '800 18px Nunito, sans-serif', '#aeb6e8');
+
+  drawPanel(ctx, G, 'A', t);
+  drawPanel(ctx, G, 'B', t);
+
+  // bottom strip: bloom vine lying along the soil, mutation tray, streak
+  rr(ctx, 26, 524, 1228, 122, 22);
+  ctx.fillStyle = 'rgba(35,41,70,0.92)'; ctx.fill();
+  ctx.lineWidth = 4; ctx.strokeStyle = INK; ctx.stroke();
+  text(ctx, 'BLOOM VINE', 150, 552, '600 24px Fredoka, Nunito, sans-serif', MINT);
+  text(ctx, 'full bloom = +15s oxygen', 150, 584, '800 16px Nunito, sans-serif', '#aeb6e8');
+  ctx.strokeStyle = GREEN; ctx.lineWidth = 7; ctx.beginPath();
+  ctx.moveTo(292, 592); ctx.quadraticCurveTo(480, 548, 668, 592); ctx.stroke();
+  for (let i = 0; i < 6; i++) {
+    const fx = 318 + i * 68, fy = 592 - Math.sin(i / 5 * Math.PI) * 26, on = i < G.bloom;
+    ctx.fillStyle = on ? CORAL : '#3a4066'; ctx.strokeStyle = INK; ctx.lineWidth = 3;
+    for (let p = 0; p < 5; p++) {
+      const a = p / 5 * Math.PI * 2;
+      ctx.beginPath(); ctx.arc(fx + Math.cos(a) * 13, fy + Math.sin(a) * 13, 11, 0, 7); ctx.fill(); ctx.stroke();
+    }
+    ctx.fillStyle = on ? '#ffe9a8' : '#232946';
+    ctx.beginPath(); ctx.arc(fx, fy, 8, 0, 7); ctx.fill(); ctx.stroke();
+  }
+  text(ctx, `STREAK ×${G.streak}`, 880, 552, '600 26px Fredoka, Nunito, sans-serif', CREAM);
+  text(ctx, G.diffs.filter((d) => d.found).map((d) => MUTATION_LABEL[d.type]).join(' · ') || 'finds will bloom here',
+    1024, 592, '800 15px Nunito, sans-serif', '#aeb6e8', 'right');
+  pill(ctx, 1046, 548, 180, 52, CREAM, '❚❚ PAUSE', INK, 21);
+
+  for (const p of G.particles) {
+    ctx.globalAlpha = Math.max(0, p.life);
+    ctx.fillStyle = p.color;
+    ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 7); ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+  if (G.toast) pill(ctx, W / 2 - 190, 660, 380, 46, 'rgba(20,24,48,0.92)', G.toast, CREAM, 20);
+  if (G.paused) overlay(ctx, 'PAUSED', 'Press P or click to keep hunting', ['▶ RESUME', 'MENU']);
+}
+
+export function overlay(ctx, title, sub, buttons) {
+  ctx.fillStyle = 'rgba(16,19,40,0.72)'; ctx.fillRect(0, 0, W, H);
+  rr(ctx, W / 2 - 330, 196, 660, 300, 26);
+  ctx.fillStyle = '#232946'; ctx.fill(); ctx.lineWidth = 5; ctx.strokeStyle = INK; ctx.stroke();
+  text(ctx, title, W / 2, 268, '600 54px Fredoka, Nunito, sans-serif', CREAM);
+  text(ctx, sub, W / 2, 326, '800 21px Nunito, sans-serif', '#aeb6e8');
+  buttons.forEach((b, i) => {
+    const bw = 240, x = W / 2 - (buttons.length * bw + (buttons.length - 1) * 24) / 2 + i * (bw + 24);
+    pill(ctx, x, 392, bw, 58, i === 0 ? GREEN : CREAM, b, i === 0 ? '#fff' : INK, 23);
+  });
+}
+
+export function drawEnd(ctx, G, t) {
+  drawPlay(ctx, G, t);
+  if (G.screen === 'win') {
+    const stars = '★'.repeat(G.winStars) + '☆'.repeat(3 - G.winStars);
+    overlay(ctx, 'DOME COMPLETE!', `${stars}  ·  score ${G.score}  ·  ${Math.ceil(G.timeLeft)}s of oxygen to spare`,
+      ['NEXT DOME ▶', 'MENU']);
+  } else {
+    overlay(ctx, 'OUT OF OXYGEN', `You found ${G.found} of ${G.diffs.length}. The garden believes in you.`,
+      ['↻ TRY AGAIN', 'MENU']);
+  }
+}
+
+export { MUTATION_LABEL };

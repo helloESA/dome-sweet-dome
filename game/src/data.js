@@ -1,0 +1,65 @@
+// Dome Sweet Dome — world data: biomes, prop slots, mutation types, levels.
+// Plates are generated painterly scenes used identically for panel A and B;
+// every difference is a generated prop sprite mutated by code at a slot.
+
+export const BIOMES = [
+  { id: 'orchard',  name: 'Coral Orchard',   plate: 'assets/plates/orchard.webp',  accent: '#ff6b57' },
+  { id: 'mushroom', name: 'Mushroom Hollow', plate: 'assets/plates/mushroom.webp', accent: '#7fe3b1' },
+  { id: 'cactus',   name: 'Cactus Conservatory', plate: 'assets/plates/cactus.webp', accent: '#ffb84d' },
+  { id: 'orchid',   name: 'Orchid Observatory',  plate: 'assets/plates/orchid.webp', accent: '#ff8fab' },
+  { id: 'pumpkin',  name: 'Pumpkin Patch Dome',  plate: 'assets/plates/pumpkin.webp', accent: '#ff9e4d' },
+  { id: 'berry',    name: 'Berry Bramble',   plate: 'assets/plates/berry.webp',    accent: '#b388ff' },
+];
+
+export const TIERS = [
+  { id: 'sprout',  name: 'Sprout',  diffs: 5,  seconds: 130 },
+  { id: 'bloom',   name: 'Bloom',   diffs: 8,  seconds: 115 },
+  { id: 'eclipse', name: 'Eclipse', diffs: 11, seconds: 100 },
+];
+
+// 18 domes = 6 biomes x 3 tiers. 6 x (5+8+11) = 144 curated differences.
+export const LEVELS = BIOMES.flatMap((biome, bi) =>
+  TIERS.map((tier, ti) => ({
+    index: bi * 3 + ti, biome, tier,
+    title: `${biome.name} · ${tier.name}`,
+    seed: 1000 + bi * 37 + ti * 101,
+  })));
+
+// Prop sprite groups; a swap mutation exchanges two sprites of one group.
+export const PROP_GROUPS = {
+  fruit: ['fruit-coral', 'fruit-gold'],
+  pot:   ['flower-pink', 'flower-yellow', 'orchid-pot', 'sunflower', 'cactus-pot', 'berry-pot'],
+  ground:['mushroom-red', 'mushroom-teal', 'pumpkin', 'gourd', 'beehive'],
+  tool:  ['can-coral', 'can-mint', 'telescope', 'rover-wheel', 'solar-panel'],
+  flag:  ['flag-coral', 'flag-mint'],
+  crate: ['crate-star', 'crate-moon'],
+  hang:  ['lantern-warm', 'lantern-mint'],
+  sign:  ['signpost', 'cat-plush'],
+  shelf: ['honey-jar', 'berry-pot', 'orchid-pot'],
+};
+export const ALL_PROPS = [...new Set(Object.values(PROP_GROUPS).flat())];
+
+// Slots are normalized panel coordinates (x, y = bottom-center anchor, w = width).
+// Plates are composed with clear anchor zones at these places: soil beds along
+// the foreground, a shelf upper-right, hooks under the grow-light arc.
+export const SLOTS = [
+  { id: 'fruit',  group: 'fruit',  x: 0.44, y: 0.44, w: 0.17 },
+  { id: 'potL',   group: 'pot',    x: 0.25, y: 0.93, w: 0.14 },
+  { id: 'groundC',group: 'ground', x: 0.49, y: 0.97, w: 0.16 },
+  { id: 'toolR',  group: 'tool',   x: 0.73, y: 0.94, w: 0.14 },
+  { id: 'flag',   group: 'flag',   x: 0.845, y: 0.84, w: 0.11 },
+  { id: 'crate',  group: 'crate',  x: 0.925, y: 0.96, w: 0.14 },
+  { id: 'hangL',  group: 'hang',   x: 0.635, y: 0.47, w: 0.09 },
+  { id: 'potR',   group: 'pot',    x: 0.63, y: 0.94, w: 0.13 },
+  { id: 'groundL',group: 'ground', x: 0.11, y: 0.97, w: 0.14 },
+  { id: 'sign',   group: 'sign',   x: 0.36, y: 0.95, w: 0.12 },
+  { id: 'shelf',  group: 'shelf',  x: 0.915, y: 0.54, w: 0.085 },
+  { id: 'hangR',  group: 'hang',   x: 0.70, y: 0.45, w: 0.085 },
+];
+
+// The 8 mutation types a difference can take.
+export const MUTATIONS = ['swap', 'missing', 'extra', 'recolor', 'moved', 'mirrored', 'resized', 'lit'];
+export const MUTATION_LABEL = {
+  swap: 'Swapped', missing: 'Missing', extra: 'Extra', recolor: 'Recolored',
+  moved: 'Moved', mirrored: 'Mirrored', resized: 'Resized', lit: 'Lit up',
+};
