@@ -9,6 +9,8 @@ export const BIOMES = [
   { id: 'orchid',   name: 'Orchid Observatory',  plate: 'assets/plates/orchid.webp', accent: '#ff8fab', season: 'Season II · Long Noon', lore: "Every orchid here is named after a star the gardener misses." },
   { id: 'pumpkin',  name: 'Pumpkin Patch Dome',  plate: 'assets/plates/pumpkin.webp', accent: '#ff9e4d', season: 'Season III · Harvest Eclipse', lore: "One pumpkin per crew member, carved only when the eclipse allows." },
   { id: 'berry',    name: 'Berry Bramble',   plate: 'assets/plates/berry.webp',    accent: '#b388ff', season: 'Season III · Harvest Eclipse', lore: "The bramble remembers every hand that ever picked from it." },
+  { id: 'frost',    name: 'Frostlight Fernery', plate: 'assets/plates/frost.webp', accent: '#8fe3ff', season: 'Season IV · Hard Frostfire', lore: "The ferns only unfurl when nobody is watching the thermometer.", hard: true },
+  { id: 'ember',    name: 'Ember Pepper Vault', plate: 'assets/plates/ember.webp', accent: '#ff7a4d', season: 'Season IV · Hard Frostfire', lore: "One pepper from this vault seasons a whole winter of soup.", hard: true },
 ];
 
 export const TIERS = [
@@ -17,9 +19,17 @@ export const TIERS = [
   { id: 'eclipse', name: 'Eclipse', diffs: 14, seconds: 120, flip: true,  zoom: 1.1 },
 ];
 
-// 18 domes = 6 biomes x 3 tiers. 6 x (6+10+14) = 180 curated differences.
+export const HARD_TIERS = [
+  { id: 'frostbite', name: 'Frostbite', diffs: 16, seconds: 110, flip: false, zoom: 1.05 },
+  { id: 'wildfire',  name: 'Wildfire',  diffs: 18, seconds: 100, flip: true,  zoom: 1.1 },
+  { id: 'eclipse-x', name: 'Eclipse X', diffs: 20, seconds: 90,  flip: true,  zoom: 1.18 },
+];
+
+// 24 domes = 8 biomes x 3 tiers across 4 seasons.
+// Seasons I-III: 6 x (6+10+14) = 180. Season IV hard: 2 x (16+18+20) = 108.
+// Total 288 curated differences.
 export const LEVELS = BIOMES.flatMap((biome, bi) =>
-  TIERS.map((tier, ti) => ({
+  (biome.hard ? HARD_TIERS : TIERS).map((tier, ti) => ({
     index: bi * 3 + ti, biome, tier,
     title: `${biome.name} · ${tier.name}`,
     seed: 1000 + bi * 37 + ti * 101,
@@ -59,6 +69,12 @@ export const SLOTS = [
   { id: 'fruitTop', group: 'fruit', x: 0.57, y: 0.31, w: 0.13 },
   { id: 'toolL',  group: 'tool',   x: 0.185, y: 0.96, w: 0.12 },
   { id: 'groundR', group: 'ground', x: 0.84, y: 0.97, w: 0.13 },
+  { id: 'hangTopR', group: 'hang', x: 0.80, y: 0.32, w: 0.08 },
+  { id: 'potC',    group: 'pot',    x: 0.55, y: 0.95, w: 0.11 },
+  { id: 'groundMidL', group: 'ground', x: 0.30, y: 0.99, w: 0.12 },
+  { id: 'groundMidR', group: 'ground', x: 0.72, y: 0.99, w: 0.12 },
+  { id: 'shelfL',  group: 'shelf',  x: 0.08, y: 0.52, w: 0.08 },
+  { id: 'fruitL',  group: 'fruit',  x: 0.33, y: 0.38, w: 0.12 },
 ];
 
 // The 8 mutation types a difference can take.

@@ -4,7 +4,7 @@
 
 import { LEVELS, SLOTS, PROP_GROUPS, MUTATIONS, MUTATION_LABEL, PROP_NAME, FIND_VERB } from './data.js';
 import { loadAssets } from './assets.js';
-import { drawTitle, drawMenu, drawPlay, drawEnd, W, H, PANEL } from './render.js';
+import { drawTitle, drawMenu, drawPlay, drawEnd, drawGallery, W, H, PANEL } from './render.js';
 import { sfx, setMuted, isMuted } from './audio.js';
 
 const canvas = document.getElementById('game');
@@ -175,15 +175,16 @@ canvas.addEventListener('pointerdown', (e) => {
     return;
   }
   if (G.screen === 'menu') {
-    for (let s = 0; s < 3; s++)
-      if (inRect(p, 190 + s * 310, 108, 290, 46)) { G.menuSeason = s; G.menuFocus = s * 6; return; }
+    for (let s = 0; s < 4; s++)
+      if (inRect(p, 46 + s * 298, 108, 282, 46)) { G.menuSeason = s; G.menuFocus = s * 6; return; }
     for (let i = 0; i < LEVELS.length; i++) {
       if (Math.floor(i / 6) !== (G.menuSeason || 0)) continue;
       const j = i % 6, x = 46 + (j % 3) * 404, y = 172 + Math.floor(j / 3) * 214;
       if (inRect(p, x, y, 380, 196) && i <= G.unlocked) { G.menuFocus = i; startLevel(LEVELS[i]); return; }
     }
-    if (inRect(p, 400, 616, 220, 52)) startDaily();
-    else if (inRect(p, 660, 616, 220, 52)) startEndless();
+    if (inRect(p, 270, 616, 220, 52)) startDaily();
+    else if (inRect(p, 530, 616, 220, 52)) startEndless();
+    else if (inRect(p, 790, 616, 220, 52)) G.screen = 'gallery';
     return;
   }
   if (G.screen === 'play') {
@@ -196,6 +197,10 @@ canvas.addEventListener('pointerdown', (e) => {
     if (inRect(p, 922, 16, 210, 48)) { useHint(now); return; }
     if (inRect(p, 1046, 548, 180, 52)) { G.paused = true; return; }
     guess(p.x, p.y, now);
+    return;
+  }
+  if (G.screen === 'gallery') {
+    if (inRect(p, W / 2 - 110, 636, 220, 52)) G.screen = 'menu';
     return;
   }
   if (G.screen === 'win' || G.screen === 'lose') {
@@ -224,8 +229,12 @@ addEventListener('keydown', (e) => {
   const now = performance.now();
   if (e.key === 'm' || e.key === 'M') setMuted(!isMuted());
   if (G.screen === 'title' && (e.key === 'Enter' || e.key === ' ')) G.screen = 'menu';
+  else if (G.screen === 'gallery') {
+    if (e.key === 'Escape' || e.key === 'g' || e.key === 'G') G.screen = 'menu';
+  }
   else if (G.screen === 'menu') {
-    if (e.key === 'ArrowRight') { G.menuSeason = Math.min(2, (G.menuSeason || 0) + 1); G.menuFocus = G.menuSeason * 6; }
+    if (e.key === 'g' || e.key === 'G') { G.screen = 'gallery'; return; }
+    if (e.key === 'ArrowRight') { G.menuSeason = Math.min(3, (G.menuSeason || 0) + 1); G.menuFocus = G.menuSeason * 6; }
     if (e.key === 'ArrowLeft') { G.menuSeason = Math.max(0, (G.menuSeason || 0) - 1); G.menuFocus = G.menuSeason * 6; }
     if (e.key === 'ArrowDown') G.menuFocus = Math.min((G.menuSeason || 0) * 6 + 5, G.menuFocus + 3);
     if (e.key === 'ArrowUp') G.menuFocus = Math.max((G.menuSeason || 0) * 6, G.menuFocus - 3);
@@ -278,6 +287,7 @@ function frame(now) {
   }
   else if (G.screen === 'title') drawTitle(ctx, G, now);
   else if (G.screen === 'menu') drawMenu(ctx, G, now);
+  else if (G.screen === 'gallery') drawGallery(ctx, G, now);
   else if (G.screen === 'play') drawPlay(ctx, G, now);
   else drawEnd(ctx, G, now);
 
@@ -302,11 +312,14 @@ loadAssets((f) => { G.loadFrac = f; }).then(() => {
     const last = G.diffs[4];
     G.popup = { text: `${G.findLog[4]} · +150`, x: 658 + last.slot.x * 596, y: 108 + last.slot.y * 400 - 60, until: Infinity };
     G.toast = `${G.findLog[4]}! 5 to go`; G.toastUntil = Infinity;
-  } else if (shot === 'menu' || shot === 'menu-locked') { G.screen = 'menu'; G.unlocked = shot === 'menu-locked' ? 2 : 17; G.stars = { 0: 3, 1: 2, 2: 2, 3: 3, 4: 1 }; }
+  } else if (shot === 'menu' || shot === 'menu-locked') { G.screen = 'menu'; G.unlocked = shot === 'menu-locked' ? 2 : 23; G.stars = { 0: 3, 1: 2, 2: 2, 3: 3, 4: 1 }; }
   else if (shot === 'win') {
     startLevel(LEVELS[1]);
     G.diffs.forEach((d) => { d.found = true; });
     G.found = G.diffs.length; G.score = 1240; G.timeLeft = 38; G.bloom = 3;
     G.screen = 'win'; G.winStars = 3;
-  } else G.screen = 'title';
+  } else if (shot === 'hard') { startLevel(LEVELS[23]); }
+  else if (shot === 'gallery') { G.screen = 'gallery'; G.stars = { 0: 3, 1: 2, 2: 2, 3: 3, 4: 1, 18: 2 }; }
+  else if (shot === 'menu-s4') { G.screen = 'menu'; G.menuSeason = 3; G.unlocked = 20; G.stars = { 18: 3, 19: 2 }; }
+  else G.screen = 'title';
 });

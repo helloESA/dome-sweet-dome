@@ -76,12 +76,12 @@ export function drawTitle(ctx, G, t) {
   }
   pill(ctx, 355, 578, 270, 60, GREEN, '▶  ENTER THE DOMES', INK, 25);
   pill(ctx, 655, 578, 270, 60, CREAM, '☀  DAILY DOME', INK, 25);
-  text(ctx, '3 seasons · 18 domes · 180 differences · bloom vine +15s · solar-mirror hints',
+  text(ctx, '4 seasons · 24 domes · 288 differences · bloom vine +15s · solar-mirror hints',
     W / 2, 676, '800 20px Nunito, sans-serif', '#aeb6e8');
 }
 
 // ---- menu ----------------------------------------------------------------
-export const SEASONS = ['Season I · First Thaw', 'Season II · Long Noon', 'Season III · Harvest Eclipse'];
+export const SEASONS = ['Season I · First Thaw', 'Season II · Long Noon', 'Season III · Harvest Eclipse', 'Season IV · Hard Frostfire'];
 export function drawMenu(ctx, G, t) {
   backdrop(ctx, t, G.reduced);
   wordmarkBadge(ctx, 30, 6, 172);
@@ -90,9 +90,9 @@ export function drawMenu(ctx, G, t) {
     W / 2 + 60, 88, '800 19px Nunito, sans-serif', '#aeb6e8');
   const season = G.menuSeason || 0;
   SEASONS.forEach((name, s) => {
-    const x = 190 + s * 310;
-    pill(ctx, x, 108, 290, 46, s === season ? GREEN : 'rgba(35,41,70,0.95)', name,
-      s === season ? INK : '#aeb6e8', 20);
+    const x = 46 + s * 298;
+    pill(ctx, x, 108, 282, 46, s === season ? GREEN : 'rgba(35,41,70,0.95)', name,
+      s === season ? INK : '#aeb6e8', 18);
   });
   LEVELS.forEach((lv, i) => {
     if (Math.floor(i / 6) !== season) return;
@@ -133,8 +133,9 @@ export function drawMenu(ctx, G, t) {
     text(ctx, locked ? 'locked' : `${lv.tier.name} · ${lv.tier.diffs} diffs  ${'★'.repeat(stars)}${'☆'.repeat(3 - stars)}`,
       x + w / 2, y + h - 14, '800 16px Nunito, sans-serif', locked ? '#8a90b8' : MINT);
   });
-  pill(ctx, 400, 616, 220, 52, CREAM, '☀ DAILY DOME', INK, 20);
-  pill(ctx, 660, 616, 220, 52, GREEN, '∞ ENDLESS', INK, 20);
+  pill(ctx, 270, 616, 220, 52, CREAM, '☀ DAILY DOME', INK, 20);
+  pill(ctx, 530, 616, 220, 52, GREEN, '∞ ENDLESS', INK, 20);
+  pill(ctx, 790, 616, 220, 52, 'rgba(35,41,70,0.95)', '▦ GALLERY', CREAM, 20);
   text(ctx, '← → switch season', W / 2, 700, '800 15px Nunito, sans-serif', '#8a90b8');
 }
 
@@ -298,8 +299,8 @@ export function drawPlay(ctx, G, t) {
   drawOxygenTank(ctx, G, t);
   pill(ctx, 922, 16, 210, 48, CREAM, `☀ MIRROR ×${G.hints}`, INK, 21);
   pill(ctx, 1146, 16, 108, 48, 'rgba(35,41,70,0.95)', `★ ${G.score}`, CREAM, 21);
-  text(ctx, `${G.level.biome.season} — ${G.level.title} · click a difference in either dome · H hint · P pause`,
-    W / 2, 92, '800 18px Nunito, sans-serif', '#aeb6e8');
+  text(ctx, `${G.level.biome.season} — ${G.level.title} · H hint · P pause`,
+    W / 2 + 60, 92, '800 18px Nunito, sans-serif', '#aeb6e8');
 
   drawPanel(ctx, G, 'A', t);
   drawPanel(ctx, G, 'B', t);
@@ -365,6 +366,36 @@ export function overlay(ctx, title, sub, buttons) {
     const bw = 240, x = W / 2 - (buttons.length * bw + (buttons.length - 1) * 24) / 2 + i * (bw + 24);
     pill(ctx, x, 392, bw, 58, i === 0 ? GREEN : CREAM, b, INK, 23);
   });
+}
+
+
+export function drawGallery(ctx, G, t) {
+  backdrop(ctx, t, G.reduced);
+  wordmarkBadge(ctx, 30, 6, 172);
+  text(ctx, 'DOME GALLERY', W / 2 + 60, 50, '600 44px Fredoka, Nunito, sans-serif', CREAM);
+  text(ctx, 'Every biome the gardener keeps, and what it remembers.',
+    W / 2 + 60, 88, '800 19px Nunito, sans-serif', '#aeb6e8');
+  BIOMES.forEach((biome, bi) => {
+    const col = bi % 4, row = Math.floor(bi / 4);
+    const x = 46 + col * 298, y = 116 + row * 252, w = 282, h = 236;
+    const stars = [0, 1, 2].reduce((a, ti) => a + (G.stars[bi * 3 + ti] || 0), 0);
+    ctx.save(); rr(ctx, x, y, w, h, 18); ctx.clip();
+    cover(ctx, img(`plate:${biome.id}`), x, y, w, 128);
+    ctx.fillStyle = 'rgba(20,24,48,0.94)'; ctx.fillRect(x, y + 128, w, h - 128);
+    ctx.restore();
+    rr(ctx, x, y, w, h, 18); ctx.lineWidth = 3; ctx.strokeStyle = INK; ctx.stroke();
+    text(ctx, biome.name, x + w / 2, y + 152, '600 19px Fredoka, Nunito, sans-serif', CREAM);
+    text(ctx, biome.season, x + w / 2, y + 174, '800 13px Nunito, sans-serif', biome.accent);
+    // lore wrapped to two lines
+    const words = biome.lore.split(' '); let line = '', ly = y + 196;
+    for (const word of words) {
+      if ((line + ' ' + word).trim().length > 38) { text(ctx, line.trim(), x + w / 2, ly, '800 13px Nunito, sans-serif', '#aeb6e8'); ly += 17; line = word; }
+      else line += ' ' + word;
+    }
+    if (line.trim()) text(ctx, line.trim(), x + w / 2, ly, '800 13px Nunito, sans-serif', '#aeb6e8');
+    text(ctx, `★ ${stars}/9`, x + w - 34, y + 24, '600 17px Fredoka, Nunito, sans-serif', '#ffe9a8');
+  });
+  pill(ctx, W / 2 - 110, 636, 220, 52, CREAM, '← BACK', INK, 20);
 }
 
 export function drawEnd(ctx, G, t) {
