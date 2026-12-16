@@ -76,8 +76,9 @@ export function drawTitle(ctx, G, t) {
   }
   pill(ctx, 355, 578, 270, 60, GREEN, '▶  ENTER THE DOMES', INK, 25);
   pill(ctx, 655, 578, 270, 60, CREAM, '☀  DAILY DOME', INK, 25);
+  pill(ctx, W / 2 - 110, 650, 220, 44, 'rgba(35,41,70,0.95)', '? HOW TO PLAY', CREAM, 19);
   text(ctx, '4 seasons · 24 domes · 288 differences · bloom vine +15s · solar-mirror hints',
-    W / 2, 676, '800 20px Nunito, sans-serif', '#aeb6e8');
+    W / 2, 712, '800 17px Nunito, sans-serif', '#aeb6e8');
 }
 
 // ---- menu ----------------------------------------------------------------
@@ -368,6 +369,37 @@ export function overlay(ctx, title, sub, buttons) {
   });
 }
 
+
+export function drawRules(ctx, G, t) {
+  backdrop(ctx, t, G.reduced);
+  wordmarkBadge(ctx, 30, 6, 172);
+  text(ctx, 'HOW TO PLAY', W / 2 + 60, 50, '600 44px Fredoka, Nunito, sans-serif', CREAM);
+  const rows = [
+    ['🔍  Spot the difference', 'Two twin domes, one garden. Click anything that changed — in either dome.'],
+    ['🫧  Oxygen is time', 'The glass tank drains as you hunt. Empty tank, dome lost.'],
+    ['🌸  Bloom vine', 'Every find grows a flower. Six in a streak = full bloom, +15s oxygen.'],
+    ['☀  Solar mirror', 'Three hints per dome: sunlight sweeps the quadrant hiding a difference.'],
+    ['💨  Moon dust', 'A wrong click kicks up dust: −5s oxygen and your streak wilts.'],
+    ['★★★  Stars', 'No misses + 25s spare = 3 stars. Up to 3 misses = 2. Finish = 1. Best is kept.'],
+    ['▦  Gallery', 'Every find joins your FINDS collection with its story. Domes keep your stars.'],
+    ['⌨  Keys', 'Arrows + Enter to mark · Tab switch dome · H hint · P pause · G gallery · M mute.'],
+  ];
+  rows.forEach(([head, body], i) => {
+    const col = i % 2, row = Math.floor(i / 2);
+    const x = 90 + col * 580, y = 104 + row * 118;
+    rr(ctx, x, y, 540, 102, 18);
+    ctx.fillStyle = 'rgba(35,41,70,0.92)'; ctx.fill();
+    ctx.lineWidth = 3; ctx.strokeStyle = INK; ctx.stroke();
+    text(ctx, head, x + 28, y + 36, '600 23px Fredoka, Nunito, sans-serif', MINT, 'left');
+    const words = body.split(' '); let line = '', ly = y + 66;
+    for (const word of words) {
+      if ((line + ' ' + word).trim().length > 52) { text(ctx, line.trim(), x + 28, ly, '800 16px Nunito, sans-serif', CREAM, 'left'); ly += 21; line = word; }
+      else line += ' ' + word;
+    }
+    if (line.trim()) text(ctx, line.trim(), x + 28, ly, '800 16px Nunito, sans-serif', CREAM, 'left');
+  });
+  pill(ctx, W / 2 - 110, 636, 220, 52, CREAM, '← BACK', INK, 20);
+}
 
 export function drawGallery(ctx, G, t) {
   backdrop(ctx, t, G.reduced);

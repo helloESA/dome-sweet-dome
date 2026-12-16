@@ -4,7 +4,7 @@
 
 import { LEVELS, SLOTS, PROP_GROUPS, MUTATIONS, MUTATION_LABEL, PROP_NAME, FIND_VERB } from './data.js';
 import { loadAssets } from './assets.js';
-import { drawTitle, drawMenu, drawPlay, drawEnd, drawGallery, W, H, PANEL } from './render.js';
+import { drawTitle, drawMenu, drawPlay, drawEnd, drawGallery, drawRules, W, H, PANEL } from './render.js';
 import { sfx, setMuted, isMuted } from './audio.js';
 
 const canvas = document.getElementById('game');
@@ -177,6 +177,7 @@ canvas.addEventListener('pointerdown', (e) => {
   if (G.screen === 'title') {
     if (inRect(p, 355, 578, 270, 60)) G.screen = 'menu';
     else if (inRect(p, 655, 578, 270, 60)) dailyOrEndless(p);
+    else if (inRect(p, W / 2 - 110, 650, 220, 44)) G.screen = 'rules';
     return;
   }
   if (G.screen === 'menu') {
@@ -202,6 +203,10 @@ canvas.addEventListener('pointerdown', (e) => {
     if (inRect(p, 922, 16, 210, 48)) { useHint(now); return; }
     if (inRect(p, 1046, 548, 180, 52)) { G.paused = true; return; }
     guess(p.x, p.y, now);
+    return;
+  }
+  if (G.screen === 'rules') {
+    if (inRect(p, W / 2 - 110, 636, 220, 52)) G.screen = 'title';
     return;
   }
   if (G.screen === 'gallery') {
@@ -295,6 +300,7 @@ function frame(now) {
   else if (G.screen === 'title') drawTitle(ctx, G, now);
   else if (G.screen === 'menu') drawMenu(ctx, G, now);
   else if (G.screen === 'gallery') drawGallery(ctx, G, now);
+  else if (G.screen === 'rules') drawRules(ctx, G, now);
   else if (G.screen === 'play') drawPlay(ctx, G, now);
   else drawEnd(ctx, G, now);
 
@@ -325,7 +331,8 @@ loadAssets((f) => { G.loadFrac = f; }).then(() => {
     G.diffs.forEach((d) => { d.found = true; });
     G.found = G.diffs.length; G.score = 1240; G.timeLeft = 38; G.bloom = 3;
     G.screen = 'win'; G.winStars = 3;
-  } else if (shot === 'hard') { startLevel(LEVELS[23]); }
+  } else if (shot === 'rules') { G.screen = 'rules'; }
+  else if (shot === 'hard') { startLevel(LEVELS[23]); }
   else if (shot === 'gallery' || shot === 'gallery-finds') { G.screen = 'gallery'; G.galleryTab = shot === 'gallery-finds' ? 'finds' : 'domes'; G.stars = { 0: 3, 1: 2, 2: 2, 3: 3, 4: 1, 18: 2 }; G.collection = ['fruit-coral','flower-pink','mushroom-red','can-coral','flag-coral','crate-star','pumpkin','lantern-warm','signpost','beehive','sunflower','cat-plush']; }
   else if (shot === 'menu-s4') { G.screen = 'menu'; G.menuSeason = 3; G.unlocked = 20; G.stars = { 18: 3, 19: 2 }; }
   else G.screen = 'title';
